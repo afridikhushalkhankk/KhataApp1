@@ -405,7 +405,11 @@ h3{font-size:14px}
     else if(sortMode==='name-za') arr.sort((a,b)=>(b.name||'').localeCompare(a.name||''));
     else if(sortMode==='bal-high') arr.sort((a,b)=>getCustomerBalance(b)-getCustomerBalance(a));
     else if(sortMode==='bal-low') arr.sort((a,b)=>getCustomerBalance(a)-getCustomerBalance(b));
-    else arr.reverse();
+    else arr.sort((a,b)=>{
+      const ta = Number(a.updatedAt || a.createdAt || a.created_at || 0);
+      const tb = Number(b.updatedAt || b.createdAt || b.created_at || 0);
+      return tb - ta;
+    });
     return arr;
   }
 
@@ -711,14 +715,15 @@ h3{font-size:14px}
     let entries = [];
     if(amt>0){ let dt = formatNowDateTime(); entries = [{type:'udhar', amt:amt, det:'Pehla Udhar', date:dt.full}]; }
     let tempId = 'local_' + Date.now();
-    let newCust = {id:tempId, name:n, phone:p, entries:entries, _local:true};
+    const nowStamp = Date.now();
+    let newCust = {id:tempId, name:n, phone:p, entries:entries, createdAt:nowStamp, updatedAt:nowStamp, _local:true};
     data.unshift(newCust);
     saveCache();
     render();
     document.getElementById('addName').value=''; document.getElementById('addPhone').value=''; document.getElementById('addAmount').value='';
     showPage('home');
     if(typeof window.__khataCloudAddCustomer === 'function'){
-      await window.__khataCloudAddCustomer(tempId, {name:n, phone:p, entries:entries});
+      await window.__khataCloudAddCustomer(tempId, {name:n, phone:p, entries:entries, createdAt:nowStamp, updatedAt:nowStamp});
     } else {
       alert('Offline Saved');
     }
@@ -773,9 +778,10 @@ h3{font-size:14px}
     if(!c) return;
     let newEntry = { type: type || 'udhar', amt: amt, det: combinedDet, date: dVal + ' | ' + tVal };
     c.entries = [...(c.entries || []), newEntry];
+    c.updatedAt = Date.now();
     saveCache(); render(); showPage('customer');
     if(typeof window.__khataCloudUpdateEntries === 'function'){
-      await window.__khataCloudUpdateEntries(custId, c.entries);
+      await window.__khataCloudUpdateEntries(custId, c.entries, false, c.updatedAt);
     } else if(!String(custId).startsWith('local_')){
       alert('Offline Saved');
     }
@@ -791,9 +797,9 @@ h3{font-size:14px}
     if(!newName) return alert('Name khali nahi ho sakta.');
     let dup = data.find(x=>x.id!==custId && x.name && x.name.trim().toLowerCase()===newName.toLowerCase());
     if(dup) return alert('Ye naam pehle se maujood hai: ' + dup.name);
-    c.name = newName; c.phone = newPhone; showCustSettings = false; saveCache(); renderCustomerPage(); render();
+    c.name = newName; c.phone = newPhone; c.updatedAt = Date.now(); showCustSettings = false; saveCache(); renderCustomerPage(); render();
     if(typeof window.__khataCloudUpdateProfile === 'function'){
-      await window.__khataCloudUpdateProfile(custId, { name: c.name, phone: c.phone });
+      await window.__khataCloudUpdateProfile(custId, { name: c.name, phone: c.phone, updatedAt: c.updatedAt });
     } else {
       alert('Offline Saved');
     }
@@ -816,9 +822,10 @@ h3{font-size:14px}
     let newType = typeEl ? typeEl.value : c.entries[entryIndex].type;
     let newDet = detEl ? detEl.value.trim() : c.entries[entryIndex].det;
     c.entries[entryIndex] = { ...c.entries[entryIndex], type: newType, amt: newAmt, date: finalDate, det: newDet || (newType == 'udhar' ? 'You Gave' : 'You Got') };
+    c.updatedAt = Date.now();
     editingEntryIndex = null; saveCache(); renderCustomerPage(); render();
     if(typeof window.__khataCloudUpdateEntries === 'function'){
-      await window.__khataCloudUpdateEntries(custId, c.entries, true);
+      await window.__khataCloudUpdateEntries(custId, c.entries, true, c.updatedAt);
     } else {
       alert('Offline Saved');
     }
@@ -830,9 +837,10 @@ h3{font-size:14px}
     if(!c || !c.entries) return;
     c.entries = c.entries.filter((_, idx)=> idx !== entryIndex);
     if(editingEntryIndex === entryIndex) editingEntryIndex = null;
+    c.updatedAt = Date.now();
     saveCache(); renderCustomerPage(); render();
     if(typeof window.__khataCloudUpdateEntries === 'function'){
-      await window.__khataCloudUpdateEntries(custId, c.entries, false);
+      await window.__khataCloudUpdateEntries(custId, c.entries, false, c.updatedAt);
     }
   };
   window.delCustomer = async (id)=>{
@@ -849,7 +857,7 @@ h3{font-size:14px}
     let u=e.filter(x=>x.type=='udhar').reduce((s,x)=>s+Number(x.amt||0),0);
     let w=e.filter(x=>x.type=='wasuli').reduce((s,x)=>s+Number(x.amt||0),0);
     let total=u-w;
-    return `ڈاکٹر خوشحال خان آفریدی\n${c.name}، کل رقم: ${total.toLocaleString('en-PK')} روپے`;
+    return `${c.name} =${total} روپے\n\nڈاکٹر خوشحال خان آفریدی کلینک`;
   };
   window.sendWhatsApp = (id)=>{
     let c=data.find(x=>x.id==id);
@@ -1117,10 +1125,10 @@ window.__khataCloudAddCustomer = async (tempId, payload)=>{
   }
 };
 
-window.__khataCloudUpdateEntries = async (custId, entries, showUpdatedMsg)=>{
+window.__khataCloudUpdateEntries = async (custId, entries, showUpdatedMsg, updatedAt)=>{
   if(String(custId).startsWith('local_')) return alert('Offline Saved');
   try{
-    await updateDoc(doc(db, activeColName || window.__khataBridge.getColName(), custId), { entries });
+    await updateDoc(doc(db, activeColName || window.__khataBridge.getColName(), custId), { entries, updatedAt: updatedAt || Date.now() });
     if(showUpdatedMsg) alert('Transaction Updated');
   }catch(e){
     alert('Offline Saved');
