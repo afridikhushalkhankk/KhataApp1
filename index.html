@@ -25,6 +25,9 @@ button{width:100%;padding:7px 8px;border:0;border-radius:7px;font-size:13px;font
 .flex{display:flex;gap:6px}.flex button{flex:1}
 .small{color:#64748b;font-size:12px}
 .total{display:flex;gap:4px;text-align:center}
+.home-fixed-head{position:sticky;top:44px;z-index:60;background:#f1f5f9;padding-top:2px;padding-bottom:2px}
+#globalHeader{position:sticky;top:0;z-index:70;background:#f1f5f9;padding-top:1px}
+#globalHeader h1{background:#f1f5f9}
 .total div{flex:1;background:#fff;padding:6px 2px;border-radius:8px;font-size:10px;line-height:1.2}
 .total span{font-size:13px;font-weight:800;display:block;margin-top:2px}
 #status{text-align:center;font-size:12px;color:#16a34a;margin-bottom:8px}
@@ -156,22 +159,24 @@ h3{font-size:14px}
 </div>
 
 <div id="page-home" class="page active">
-  <div class="total">
-    <div>Total Customers<span id="tCustomers" style="color:#0f766e">0</span></div>
-    <div>Total Udhar<span id="tUdhar" style="color:#dc2626">0</span></div>
-    <div>Total Recovery<span id="tWasuli" style="color:#16a34a">0</span></div>
-    <div>Total Balance<span id="tBaqaya" style="color:#2563eb">0</span></div>
-  </div>
-  <div class="home-search-row">
-    <div class="box"><input id="search" placeholder="🔍 Search by name or mobile number..."></div>
-    <button class="btn-sort" id="btnSort">↕ Sort ▾</button>
-  </div>
-  <div class="sort-menu" id="sortMenu">
-    <button data-sort="newest" class="active">🕒 Newest First</button>
-    <button data-sort="name-az">🔤 Name A - Z</button>
-    <button data-sort="name-za">🔤 Name Z - A</button>
-    <button data-sort="bal-high">💰 Balance High to Low</button>
-    <button data-sort="bal-low">💰 Balance Low to High</button>
+  <div id="homeFixedHead" class="home-fixed-head">
+    <div class="total">
+      <div>Total Customers<span id="tCustomers" style="color:#0f766e">0</span></div>
+      <div>Total Udhar<span id="tUdhar" style="color:#dc2626">0</span></div>
+      <div>Total Recovery<span id="tWasuli" style="color:#16a34a">0</span></div>
+      <div>Total Balance<span id="tBaqaya" style="color:#2563eb">0</span></div>
+    </div>
+    <div class="home-search-row">
+      <div class="box"><input id="search" placeholder="🔍 Search by name or mobile number..."></div>
+      <button class="btn-sort" id="btnSort">↕ Sort ▾</button>
+    </div>
+    <div class="sort-menu" id="sortMenu">
+      <button data-sort="newest" class="active">🕒 Newest First</button>
+      <button data-sort="name-az">🔤 Name A - Z</button>
+      <button data-sort="name-za">🔤 Name Z - A</button>
+      <button data-sort="bal-high">💰 Balance High to Low</button>
+      <button data-sort="bal-low">💰 Balance Low to High</button>
+    </div>
   </div>
   <div class="list-wrap" id="list"><p style="text-align:center;padding:12px">Khul raha hai...</p></div>
 </div>
