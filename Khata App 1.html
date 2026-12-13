@@ -129,7 +129,7 @@ h3{font-size:14px}
 .nav{display:flex;padding:5px;gap:5px}
 .nav button{flex:1;background:#e2e8f0;color:#334155;padding:7px 5px;font-size:13px}
 .nav button.active{background:#0f766e;color:#fff}
-.biz-card{background:#fff;border-radius:16px;padding:12px;box-shadow:0 2px 8px #0001}
+.settings-wrap{max-width:620px;margin:8px auto;padding:0 2px}.settings-title{text-align:center;color:#0f766e;font-size:16px;font-weight:800;margin:5px 0 9px}.setting-main-btn{display:flex;align-items:center;justify-content:space-between;text-align:left;background:#fff;color:#0f172a;border:1px solid #e2e8f0;padding:11px 12px;margin:0 0 6px;border-radius:9px;font-size:13px;box-shadow:0 1px 2px #0001}.setting-main-btn span:last-child{color:#64748b;font-size:18px}.setting-panel{display:none;background:#fff;border:1px solid #e2e8f0;border-radius:10px;padding:10px;margin:-2px 0 10px}.setting-panel.open{display:block}.setting-panel .box{box-shadow:none;border:1px solid #eef2f7;margin:7px 0}.setting-panel button{margin:3px 0}.setting-panel h3{margin:4px 0 8px;color:#334155}.setting-subtext{font-size:11px;color:#64748b;margin:4px 0 8px}.recycle-item{border-bottom:1px solid #e2e8f0;padding:8px 0;font-size:12px}.recycle-item:last-child{border:0}.biz-card{background:#fff;border-radius:16px;padding:12px;box-shadow:0 2px 8px #0001}
 .btn-make-business{background:#0f766e;color:#fff;padding:13px 10px;font-size:16px;border-radius:8px;display:flex;align-items:center;justify-content:center;gap:8px}
 .biz-content{display:none;margin-top:12px}
 .biz-content.open{display:block}
@@ -163,7 +163,7 @@ h3{font-size:14px}
     <div>Total Balance<span id="tBaqaya" style="color:#2563eb">0</span></div>
   </div>
   <div class="home-search-row">
-    <div class="box"><input id="search" placeholder="🔍 Search Customer..."></div>
+    <div class="box"><input id="search" placeholder="🔍 Search by name or mobile number..."></div>
     <button class="btn-sort" id="btnSort">↕ Sort ▾</button>
   </div>
   <div class="sort-menu" id="sortMenu">
@@ -222,32 +222,56 @@ h3{font-size:14px}
 </div>
 
 <div id="page-settings" class="page">
-  <div class="biz-card">
-    <button class="btn-make-business" id="btnShowBiz">🏪+ &nbsp; Make A New Business</button>
-    <div class="biz-content" id="bizContent">
-      <div class="biz-head"><h3>My Businesses</h3><button class="btn-edit-outline" id="btnEditBiz">Edit</button></div>
-      <div id="khataList"></div>
-      <div id="newBizForm">
-        <input id="newKhataName" placeholder="Business Name - e.g. Afridi Store">
-        <select id="newKhataCat">
-          <option value="General">General</option>
-          <option value="Shop / Kiryana">Shop / Kiryana</option>
-          <option value="Medical & Pharmacy">Medical & Pharmacy</option>
-          <option value="Property">Property</option>
-          <option value="Mobile / Easyload">Mobile / Easyload</option>
-          <option value="Godown / Stock">Godown / Stock</option>
-          <option value="Ghar Khata">Ghar Khata</option>
-          <option value="Zakat">Zakat</option>
-          <option value="Other">Other</option>
-        </select>
-        <div class="flex" style="margin-top:6px"><button class="btn-green" id="btnAddKhata">SAVE BUSINESS</button><button class="btn-edit-outline" id="btnCancelBiz" style="border-color:#64748b;color:#64748b">CANCEL</button></div>
+  <div class="settings-wrap">
+    <div class="settings-title">⚙️ SETTINGS</div>
+    <button class="setting-main-btn" onclick="toggleSettingPanel('panel-khatas')"><span>🏪 1. Khatas</span><span>⌄</span></button>
+    <div class="setting-panel" id="panel-khatas">
+      <button class="btn-green" id="btnShowBiz">My Khatas / Select Khata</button>
+      <div id="bizContent" class="open" style="display:block;margin-top:8px">
+        <div class="biz-head"><h3>My Khatas</h3><button class="btn-edit-outline" id="btnEditBiz">Edit</button></div>
+        <div id="khataList"></div>
+        <div id="newBizForm">
+          <input id="newKhataName" placeholder="Khata Name">
+          <select id="newKhataCat"><option value="General">General</option><option value="Shop / Kiryana">Shop / Kiryana</option><option value="Medical & Pharmacy">Medical & Pharmacy</option><option value="Property">Property</option><option value="Mobile / Easyload">Mobile / Easyload</option><option value="Godown / Stock">Godown / Stock</option><option value="Ghar Khata">Ghar Khata</option><option value="Zakat">Zakat</option><option value="Other">Other</option></select>
+          <div class="flex"><button class="btn-green" id="btnAddKhata">SAVE KHATA</button><button class="btn-edit-outline" id="btnCancelBiz">CANCEL</button></div>
+        </div>
+        <button class="btn-green" id="btnShowNewBizForm">+ ADD NEW KHATA</button>
       </div>
-      <button class="btn-green" id="btnShowNewBizForm" style="margin-top:12px">+ ADD NEW BUSINESS</button>
+      <div class="setting-subtext">Current: <b id="setCurrentKhata">AFRIDI KHATA</b> · Customers: <b id="setCount">0</b> · Businesses: <b id="setKhataCount">1</b> · Status: <b id="setStatus">Checking...</b></div>
+    </div>
+
+    <button class="setting-main-btn" onclick="toggleSettingPanel('panel-pdf')"><span>📄 2. PDF</span><span>⌄</span></button>
+    <div class="setting-panel" id="panel-pdf">
+      <h3>PDF Reports</h3>
+      <button class="btn-orange" id="btnExport">EXPORT CURRENT KHATA PDF</button>
+      <p class="setting-subtext">اس وقت منتخب کھاتے کے تمام کسٹمرز اور بیلنس کی PDF رپورٹ۔</p>
+    </div>
+
+    <button class="setting-main-btn" onclick="toggleSettingPanel('panel-backup')"><span>💾 3. Back up</span><span>⌄</span></button>
+    <div class="setting-panel" id="panel-backup">
+      <h3>Backup & Restore</h3>
+      <button class="btn-green" id="btnBackupDownload">DOWNLOAD BACKUP (JSON)</button>
+      <button class="btn-blue" id="btnRestorePick">RESTORE FROM BACKUP</button>
+      <input id="backupFileInput" type="file" accept=".json,application/json" style="display:none">
+      <p class="setting-subtext">بیک اپ میں تمام کھاتے، موجودہ کسٹمرز، لین دین اور Recycle Bin شامل ہوں گے۔ فائل محفوظ جگہ رکھیں۔</p>
+    </div>
+
+    <button class="setting-main-btn" onclick="toggleSettingPanel('panel-history')"><span>🗑️ 4. Delete History</span><span>⌄</span></button>
+    <div class="setting-panel" id="panel-history">
+      <h3>Delete Transaction History</h3>
+      <button class="btn-orange" id="btnClearCurrentHistory">CLEAR HISTORY OF THIS KHATA</button>
+      <button class="btn-red" id="btnClearAllHistory">CLEAR HISTORY OF ALL KHATAS</button>
+      <p class="setting-subtext">حذف کی گئی ہسٹری Recycle Bin میں جائے گی، جہاں سے واپس بحال کی جا سکتی ہے۔</p>
+    </div>
+
+    <button class="setting-main-btn" onclick="toggleSettingPanel('panel-recycle')"><span>♻️ 5. Recycle Bin</span><span>⌄</span></button>
+    <div class="setting-panel" id="panel-recycle">
+      <h3>Deleted Items</h3>
+      <div id="recycleList"></div>
+      <button class="btn-red" id="btnEmptyRecycle">EMPTY RECYCLE BIN</button>
+      <p class="setting-subtext">مستقل حذف کرنے کے بعد ڈیٹا واپس نہیں آئے گا۔</p>
     </div>
   </div>
-  <div class="box" style="margin-top:8px"><h3 style="margin:0">📄 Report</h3><div style="margin-top:8px"><button class="btn-orange" id="btnExport">EXPORT PDF</button></div><p class="small">Sirf is waqt khule hue khate ki PDF report banegi.</p></div>
-  <div class="box"><h3 style="margin:0">ℹ️ App Info</h3><div class="set-row"><span>App Name</span><b>AFRIDI KHATA</b></div><div class="set-row"><span>Current Business</span><b id="setCurrentKhata">AFRIDI KHATA</b></div><div class="set-row"><span>Total Customers (Is Khate Me)</span><b id="setCount">0</b></div><div class="set-row"><span>Total Businesses</span><b id="setKhataCount">1</b></div><div class="set-row"><span>Mode</span><b id="setStatus" style="color:#16a34a">Checking...</b></div></div>
-  <div class="box"><h3 style="margin:0;color:#dc2626">⚠️ Danger Zone</h3><button class="btn-red" id="btnDeleteAll">DELETE ALL DATA (Sirf Is Khate Ka)</button></div>
 </div>
 
 <div class="fixed-area" id="mainFixedArea">
@@ -279,6 +303,12 @@ h3{font-size:14px}
   let currentPage = 'home';
   let sortMode = 'newest';
   try{ sortMode = localStorage.getItem('khata_sort') || 'newest'; }catch(e){}
+  let recycleBin = [];
+  try{ recycleBin = JSON.parse(localStorage.getItem('khata_recycle_bin')||'[]'); if(!Array.isArray(recycleBin)) recycleBin=[]; }catch(e){ recycleBin=[]; }
+  function saveRecycleBin(){ try{localStorage.setItem('khata_recycle_bin', JSON.stringify(recycleBin));}catch(e){} }
+  function addToRecycle(item){ recycleBin.unshift({...item, deletedAt:Date.now(), khataId:currentKhataId, khataName:getCurrentKhata().name}); saveRecycleBin(); renderRecycleBin(); }
+  window.toggleSettingPanel = (id)=>{ document.querySelectorAll('.setting-panel').forEach(p=>{if(p.id!==id)p.classList.remove('open')}); document.getElementById(id).classList.toggle('open'); if(id==='panel-recycle')renderRecycleBin(); };
+
 
   function getCurrentKhata(){ return khatas.find(k=>k.id==currentKhataId) || khatas[0]; }
   function getColName(){ return currentKhataId=='main' ? 'customers' : 'customers_' + currentKhataId; }
@@ -413,6 +443,32 @@ h3{font-size:14px}
     return arr;
   }
 
+  function renderRecycleBin(){
+    const el=document.getElementById('recycleList'); if(!el)return;
+    const rows=recycleBin.map((r,i)=>`<div class="recycle-item"><b>${r.kind==='customer'?'Customer':'Transaction'}:</b> ${r.name||r.customerName||'Deleted item'}<div class="flex" style="margin-top:5px"><button class="btn-green" onclick="restoreRecycleItem(${i})">RESTORE</button><button class="btn-red" onclick="permanentlyDeleteRecycleItem(${i})">DELETE FOREVER</button></div></div>`).join('');
+    el.innerHTML=rows||'<p class="setting-subtext">Recycle Bin خالی ہے۔</p>';
+  }
+  window.restoreRecycleItem=async(i)=>{
+    const r=recycleBin[i]; if(!r)return;
+    if(r.kind==='customer'){
+      const c={...r.customer}; delete c.isDeleted; delete c.deletedAt;
+      if(!data.some(x=>x.id===r.id)) data.push(c);
+      if(typeof window.__khataCloudUpdateProfile==='function') await window.__khataCloudUpdateProfile(r.id,{isDeleted:false,updatedAt:Date.now()});
+    }else if(r.kind==='transaction'){
+      const c=data.find(x=>x.id===r.customerId);
+      if(!c)return alert('متعلقہ کسٹمر موجود نہیں۔ پہلے کسٹمر بحال کریں۔');
+      c.entries=[...(c.entries||[]),r.entry]; c.updatedAt=Date.now();
+      if(typeof window.__khataCloudUpdateEntries==='function') await window.__khataCloudUpdateEntries(c.id,c.entries,false,c.updatedAt);
+      saveCache();
+    }
+    recycleBin.splice(i,1); saveRecycleBin(); render(); renderRecycleBin(); alert('آئٹم بحال ہوگیا۔');
+  };
+  window.permanentlyDeleteRecycleItem=async(i)=>{
+    const r=recycleBin[i]; if(!r||!confirm('اسے مستقل حذف کریں؟ یہ واپس نہیں آئے گا۔'))return;
+    if(r.kind==='customer' && typeof window.__khataCloudDeleteCustomer==='function') await window.__khataCloudDeleteCustomer(r.id);
+    recycleBin.splice(i,1); saveRecycleBin(); renderRecycleBin();
+  };
+
   function renderKhatas(){
     let cur = getCurrentKhata();
     document.getElementById('shopTitle').innerText = '📒 ' + cur.name;
@@ -431,9 +487,15 @@ h3{font-size:14px}
   function render(){
     const searchEl = document.getElementById('search');
     let q = (searchEl ? searchEl.value : '') || '';
-    q = q.toLowerCase();
+    q = q.trim().toLowerCase();
+    const qDigits = q.replace(/[^0-9]/g, '');
     let tu = 0, tw = 0, html = '';
-    let filtered = data.filter(c=>(c.name||'').toLowerCase().includes(q));
+    let filtered = data.filter(c=>{
+      const nameMatch = (c.name||'').toLowerCase().includes(q);
+      const phoneDigits = String(c.phone||'').replace(/[^0-9]/g, '');
+      const phoneMatch = qDigits.length > 0 && phoneDigits.includes(qDigits);
+      return nameMatch || phoneMatch;
+    });
     data.forEach(c=>{
       let e = c.entries || [];
       tu += e.filter(x=>x.type=='udhar').reduce((s,x)=>s+(+x.amt||0),0);
@@ -707,8 +769,12 @@ h3{font-size:14px}
     let evAmt = evaluateExpr(rawAmt);
     let amt = evAmt !== null ? +evAmt : 0;
     if(!n) return alert('Enter Name');
-    let exists = data.find(c=>c.name && c.name.trim().toLowerCase()===n.toLowerCase());
-    if(exists){ alert('Ye Customer pehle se maujood hai: ' + exists.name + '\nDobara add nahi hoga.'); return; }
+    const normalizeCustomerPhone = value => String(value || '').replace(/[^0-9]/g, '');
+    const normalizedPhone = normalizeCustomerPhone(p);
+    if(normalizedPhone && data.some(c => normalizeCustomerPhone(c.phone) === normalizedPhone)){
+      alert('Ye mobile number pehle se kisi customer ke naam par mojood hai. Har customer ka mobile number alag hona chahiye.');
+      return;
+    }
     isAddingCust = true;
     document.getElementById('btnAddCust').innerText = 'SAVING...';
     document.getElementById('btnAddCust').disabled = true;
@@ -795,8 +861,12 @@ h3{font-size:14px}
     let newName = (nameEl ? nameEl.value : c.name).trim();
     let newPhone = (phoneEl ? phoneEl.value : (c.phone||'')).trim();
     if(!newName) return alert('Name khali nahi ho sakta.');
-    let dup = data.find(x=>x.id!==custId && x.name && x.name.trim().toLowerCase()===newName.toLowerCase());
-    if(dup) return alert('Ye naam pehle se maujood hai: ' + dup.name);
+    const normalizeCustomerPhone = value => String(value || '').replace(/[^0-9]/g, '');
+    const normalizedPhone = normalizeCustomerPhone(newPhone);
+    if(normalizedPhone && data.some(x => x.id !== custId && normalizeCustomerPhone(x.phone) === normalizedPhone)){
+      alert('Ye mobile number pehle se kisi doosre customer ke naam par mojood hai. Har customer ka mobile number alag hona chahiye.');
+      return;
+    }
     c.name = newName; c.phone = newPhone; c.updatedAt = Date.now(); showCustSettings = false; saveCache(); renderCustomerPage(); render();
     if(typeof window.__khataCloudUpdateProfile === 'function'){
       await window.__khataCloudUpdateProfile(custId, { name: c.name, phone: c.phone, updatedAt: c.updatedAt });
@@ -835,6 +905,8 @@ h3{font-size:14px}
     if(!confirm('Is transaction ko delete karein?')) return;
     let c = data.find(x=>x.id==custId);
     if(!c || !c.entries) return;
+    const removedEntry=c.entries[entryIndex];
+    addToRecycle({kind:'transaction',name:c.name+' — '+(removedEntry.det||'Transaction'),customerName:c.name,customerId:custId,entry:removedEntry});
     c.entries = c.entries.filter((_, idx)=> idx !== entryIndex);
     if(editingEntryIndex === entryIndex) editingEntryIndex = null;
     c.updatedAt = Date.now();
@@ -845,19 +917,19 @@ h3{font-size:14px}
   };
   window.delCustomer = async (id)=>{
     if(!confirm('Delete this Customer?')) return;
+    const c=data.find(x=>x.id==id); if(!c)return;
+    addToRecycle({kind:'customer',id:c.id,name:c.name,customer:{...c,entries:[...(c.entries||[])]}});
     data = data.filter(x=>x.id!=id);
     activeCustomerId = null; pendingTxType = null; showItemBox = false; showCustSettings = false; editingEntryIndex = null;
     saveCache(); showPage('home');
-    if(typeof window.__khataCloudDeleteCustomer === 'function'){
-      await window.__khataCloudDeleteCustomer(id);
-    }
+    if(typeof window.__khataCloudUpdateProfile === 'function' && !String(id).startsWith('local_')) await window.__khataCloudUpdateProfile(id,{isDeleted:true,deletedAt:Date.now(),updatedAt:Date.now()});
   };
   window.buildCustomerMessage = (c)=>{
     let e=c.entries||[];
     let u=e.filter(x=>x.type=='udhar').reduce((s,x)=>s+Number(x.amt||0),0);
     let w=e.filter(x=>x.type=='wasuli').reduce((s,x)=>s+Number(x.amt||0),0);
     let total=u-w;
-    return `${c.name} =${total} روپے\n\nڈاکٹر خوشحال خان آفریدی کلینک`;
+    return `${c.name} = ${total} روپے بقایا\n\nڈاکٹر خوشحال خان آفریدی کلینک\nEasypaisa = 03339000855`;
   };
   window.sendWhatsApp = (id)=>{
     let c=data.find(x=>x.id==id);
@@ -992,13 +1064,47 @@ h3{font-size:14px}
     pdf.save(khataName + '-Report.pdf');
   };
 
-  document.getElementById('btnDeleteAll').onclick = async()=>{
-    if(!confirm('Are you sure? Delete ALL Data of '+getCurrentKhata().name+'?')) return;
-    if(!confirm('Really Delete All?')) return;
-    if(typeof window.__khataCloudDeleteAll === 'function'){
-      await window.__khataCloudDeleteAll();
+  document.getElementById('btnBackupDownload').onclick=()=>{
+    const khataData={}; khatas.forEach(k=>{khataData[k.id]=k.id===currentKhataId?data:(readLocalCache(k.id)||[]);});
+    const backup={app:'AFRIDI KHATA',version:1,createdAt:new Date().toISOString(),khatas,currentKhataId,khataData,data,recycleBin};
+    const blob=new Blob([JSON.stringify(backup,null,2)],{type:'application/json'}); const url=URL.createObjectURL(blob);
+    const a=document.createElement('a'); a.href=url; a.download='AFRIDI-KHATA-BACKUP-'+new Date().toISOString().slice(0,10)+'.json'; a.click(); URL.revokeObjectURL(url);
+  };
+  document.getElementById('btnRestorePick').onclick=()=>document.getElementById('backupFileInput').click();
+  document.getElementById('backupFileInput').onchange=async(e)=>{
+    const file=e.target.files&&e.target.files[0]; if(!file)return;
+    try{const b=JSON.parse(await file.text()); if(!b||b.app!=='AFRIDI KHATA'||!Array.isArray(b.khatas)||(!Array.isArray(b.data)&&(!b.khataData||typeof b.khataData!=='object')))throw new Error('invalid');
+      if(!confirm('Backup restore کرنے سے موجودہ اس ڈیوائس کا مقامی ڈیٹا تبدیل ہوگا۔ پہلے موجودہ بیک اپ محفوظ کر لیں۔ جاری رکھیں؟'))return;
+      khatas=b.khatas; currentKhataId=b.currentKhataId||khatas[0]?.id||'main';
+      const restoredMap=b.khataData||{[currentKhataId]:b.data||[]};
+      Object.keys(restoredMap).forEach(kid=>{const key='khata_cache_'+kid;try{localStorage.setItem(key,JSON.stringify(restoredMap[kid]));}catch(e){}idbSet('khata_data',key,restoredMap[kid]);});
+      data=restoredMap[currentKhataId]||b.data||[]; recycleBin=Array.isArray(b.recycleBin)?b.recycleBin:[]; saveKhatas();saveCache();saveRecycleBin();renderKhatas();render();renderRecycleBin();alert('Backup کی مقامی کاپی بحال ہوگئی۔ یہ عمل Firebase Cloud کو overwrite نہیں کرتا؛ انٹرنیٹ دوبارہ ملنے پر Cloud کا موجودہ ڈیٹا مقامی فہرست پر غالب آسکتا ہے۔');
+    }catch(err){alert('Backup فائل درست نہیں یا پڑھی نہیں جا سکی۔');} finally{e.target.value='';}
+  };
+  document.getElementById('btnClearCurrentHistory').onclick=async()=>{
+    if(!data.some(c=>(c.entries||[]).length))return alert('اس کھاتے میں ہسٹری موجود نہیں۔');
+    if(!confirm('اس کھاتے کے تمام لین دین Recycle Bin میں منتقل کریں؟'))return;
+    data.forEach(c=>{(c.entries||[]).forEach(entry=>addToRecycle({kind:'transaction',name:c.name+' — '+(entry.det||'Transaction'),customerName:c.name,customerId:c.id,entry}));c.entries=[];c.updatedAt=Date.now();});
+    saveCache();render();if(typeof window.__khataCloudBulkUpdateEntries==='function')await window.__khataCloudBulkUpdateEntries(data);alert('اس کھاتے کی ہسٹری Recycle Bin میں منتقل ہوگئی۔');
+  };
+  document.getElementById('btnClearAllHistory').onclick=async()=>{
+    if(!confirm('تمام کھاتوں کی محفوظ مقامی ہسٹری Recycle Bin میں منتقل کریں؟'))return;
+    for(const k of khatas){
+      let rows=k.id===currentKhataId?data:readLocalCache(k.id);
+      if(!Array.isArray(rows))rows=[];
+      rows.forEach(c=>{(c.entries||[]).forEach(entry=>recycleBin.unshift({kind:'transaction',name:c.name+' — '+(entry.det||'Transaction'),customerName:c.name,customerId:c.id,entry,deletedAt:Date.now(),khataId:k.id,khataName:k.name}));c.entries=[];c.updatedAt=Date.now();});
+      const key='khata_cache_'+k.id; try{localStorage.setItem(key,JSON.stringify(rows));}catch(e){} idbSet('khata_data',key,rows);
     }
-    data = []; saveCache(); render(); alert('All Data Deleted - ' + getCurrentKhata().name);
+    saveRecycleBin();
+    if(typeof window.__khataCloudClearAllHistories==='function')await window.__khataCloudClearAllHistories(khatas);
+    if(currentPage==='home') { data=readLocalCache(currentKhataId)||[]; saveCache(); render(); }
+    alert('تمام کھاتوں کی ہسٹری Recycle Bin میں منتقل ہوگئی۔');
+  };
+  document.getElementById('btnEmptyRecycle').onclick=async()=>{
+    if(!recycleBin.length)return alert('Recycle Bin پہلے ہی خالی ہے۔');
+    if(!confirm('Recycle Bin کی تمام چیزیں مستقل حذف کریں؟'))return;
+    for(const r of recycleBin){if(r.kind==='customer'&&typeof window.__khataCloudDeleteCustomer==='function')await window.__khataCloudDeleteCustomer(r.id);}
+    recycleBin=[];saveRecycleBin();renderRecycleBin();
   };
 
   async function loadKhataData(){
@@ -1051,7 +1157,10 @@ h3{font-size:14px}
       let filteredLocal = localOnly.filter(lc=>{
         return !onlineData.some(oc=> oc.name && lc.name && oc.name.trim().toLowerCase()===lc.name.trim().toLowerCase() && (oc.phone||'')===(lc.phone||''));
       });
-      data = [...filteredLocal, ...onlineData];
+      recycleBin = recycleBin.filter(x=>x.khataId!==currentKhataId || x.source!=='cloud-customer');
+      onlineData.filter(x=>x.isDeleted).forEach(x=>{ if(!recycleBin.some(r=>r.kind==='customer' && r.id===x.id && r.khataId===currentKhataId)) recycleBin.push({kind:'customer',source:'cloud-customer',id:x.id,customer:{...x},name:x.name,deletedAt:x.deletedAt||Date.now(),khataId:currentKhataId,khataName:getCurrentKhata().name}); });
+      saveRecycleBin();
+      data = [...filteredLocal, ...onlineData.filter(x=>!x.isDeleted)];
       saveCache();
       updateOnlineStatus();
       render();
@@ -1147,9 +1256,13 @@ window.__khataCloudUpdateProfile = async (custId, profile)=>{
 
 window.__khataCloudDeleteCustomer = async (id)=>{
   if(String(id).startsWith('local_')) return;
-  try{
-    await deleteDoc(doc(db, activeColName || window.__khataBridge.getColName(), id));
-  }catch(e){}
+  try{ await deleteDoc(doc(db, activeColName || window.__khataBridge.getColName(), id)); }catch(e){}
+};
+window.__khataCloudBulkUpdateEntries = async (customers)=>{
+  for(const c of customers){ if(!String(c.id).startsWith('local_')){ try{ await updateDoc(doc(db,activeColName||window.__khataBridge.getColName(),c.id),{entries:c.entries||[],updatedAt:c.updatedAt||Date.now()}); }catch(e){} } }
+};
+window.__khataCloudClearAllHistories = async (list)=>{
+  for(const k of list){ const colPath=k.id==='main'?'customers':'customers_'+k.id; try{const snap=await getDocs(collection(db,colPath)); for(const d of snap.docs){if(!d.data().isDeleted)await updateDoc(doc(db,colPath,d.id),{entries:[],updatedAt:Date.now()});}}catch(e){} }
 };
 
 window.__khataCloudDeleteKhataDocs = async (id)=>{
