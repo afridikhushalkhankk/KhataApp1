@@ -165,8 +165,6 @@ h3{font-size:14px}
   <div id="homeFixedHead" class="home-fixed-head">
     <div class="total">
       <div>Total Customers<span id="tCustomers" style="color:#0f766e">0</span></div>
-      <div>Total Udhar<span id="tUdhar" style="color:#dc2626">0</span></div>
-      <div>Total Recovery<span id="tWasuli" style="color:#16a34a">0</span></div>
       <div>Total Balance<span id="tBaqaya" style="color:#2563eb">0</span></div>
     </div>
     <div class="home-search-row">
@@ -516,8 +514,6 @@ h3{font-size:14px}
     });
     document.getElementById('list').innerHTML = html || '<p style="text-align:center;padding:12px">No Customer Found</p>';
     document.getElementById('tCustomers').innerText = data.length;
-    document.getElementById('tUdhar').innerText = tu;
-    document.getElementById('tWasuli').innerText = tw;
     document.getElementById('tBaqaya').innerText = tu - tw;
     document.getElementById('setCount').innerText = data.length;
     if(currentPage === 'customer' && activeCustomerId){ renderCustomerPage(); }
