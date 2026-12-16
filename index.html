@@ -90,6 +90,9 @@ h3{font-size:14px}
 .kh-tx-edit-box{margin-top:8px;padding-top:8px;border-top:1px dashed #99f6e4;cursor:default}
 .kh-tx-edit-box label{display:block;font-size:10px;font-weight:700;color:#0f766e;margin-top:3px}
 .kh-bottom-bar{position:fixed;bottom:0;left:0;right:0;background:#fff;padding:8px 10px;display:flex;gap:8px;box-shadow:0 -2px 8px #0002;z-index:100}
+.kh-back-floating{position:fixed;right:14px;bottom:72px;z-index:120;width:46px;height:46px;min-width:46px;padding:0;border:0;border-radius:50%;background:#0f766e;color:#fff;font-size:25px;font-weight:900;line-height:1;display:flex;align-items:center;justify-content:center;box-shadow:0 3px 12px #0004}
+.kh-back-floating:active{transform:scale(.96);background:#115e59}
+
 .kh-btn-got{flex:1;background:#16a34a;color:#fff;padding:11px 10px;font-size:14px;border-radius:8px;font-weight:800}
 .kh-btn-gave{flex:1;background:#dc2626;color:#fff;padding:11px 10px;font-size:14px;border-radius:8px;font-weight:800}
 .nt-wrap{height:100vh;height:100dvh;min-height:0;display:flex;flex-direction:column;background:#f8fafc;overflow:hidden}
@@ -662,7 +665,7 @@ h3{font-size:14px}
     box.innerHTML = `
       <div class="kh-top-bar">
         <div class="kh-top-left">
-          <button class="kh-icon-btn" title="Back to List" onclick="backToCustomerList()">←</button>
+          
           <div class="kh-avatar">${initial}</div>
           <div class="kh-title-wrap">
             <div class="kh-cust-name">${c.name}</div>
@@ -685,6 +688,7 @@ h3{font-size:14px}
         <button class="kh-btn-got" type="button" onclick="openNewTxScreen('${c.id}','wasuli',event)">+ You Got</button>
         <button class="kh-btn-gave" type="button" onclick="openNewTxScreen('${c.id}','udhar',event)">− You Gave</button>
       </div>
+      <button class="kh-back-floating" type="button" title="Back to Customer List" aria-label="Back to Customer List" onclick="backToCustomerList()">←</button>
     `;
   }
 
