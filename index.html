@@ -617,6 +617,8 @@ h3{font-size:14px}
       </div>` : '';
     let runningBal = 0;
     let txList = e.map((x, idx)=>{ runningBal += (x.type=='udhar' ? (+x.amt||0) : -(+x.amt||0)); let parts = splitDateTime(x.date); return { ...x, idx, balAfter: runningBal, datePart: parts.dateStr, timePart: parts.timeStr }; });
+    // Keep balance calculations chronological, but display the newest transaction first.
+    txList.reverse();
     let grouped = {};
     txList.forEach(item=>{ let dk = item.datePart || 'General'; if(!grouped[dk]) grouped[dk] = []; grouped[dk].push(item); });
     let streamHtml = Object.keys(grouped).map(dateKey=>{
@@ -1426,7 +1428,7 @@ const FOUNDATION_KHATA_NAME = "فوتگی اینڈ فاتحہ خوانی فاؤ�
 const FOUNDATION_KHATA_ID = "foundation_fund";
 const FOUNDATION_IMPORT_DATE = "15 Dec 2026 | 12:00 AM";
 const FOUNDATION_IMPORT_TIMESTAMP = new Date("2026-12-15T00:00:00+05:00").getTime();
-const foundationCustomers = [{"name":"Zubair, Amat Khan","net":-4500.0},{"name":"Luqman / Luqman, Amat Khan","net":-4500.0},{"name":"Amat Khan Madarkhel","net":-5050.0},{"name":"Stana Gul Subidar","net":-3550.0},{"name":"Amir Jan, Stana Gul","net":-2450.0},{"name":"Abdullah Jan, Stana Gul","net":-3100.0},{"name":"Sarwar, Stana Gul","net":-3100.0},{"name":"Rab Nawaz","net":-3550.0},{"name":"Said Nawaz","net":-3550.0},{"name":"Haleem Shah","net":-3200.0},{"name":"Naik Nawz / Naik Nawaz","net":-3200.0},{"name":"Muhammad Khan","net":-3850.0},{"name":"Asghar, Muhammad Khan","net":-2150.0},{"name":"Jan Khan","net":-3200.0},{"name":"Akhtar Nawz","net":-1950.0},{"name":"Khursheed","net":-3100.0},{"name":"Lal Ghameer","net":-3100.0},{"name":"Said Alam","net":-3100.0},{"name":"A. Rashid","net":-3100.0},{"name":"Gulzad Khan","net":-3100.0},{"name":"Abdul Satar","net":-3400.0},{"name":"Pahlawan / Palawan","net":-2900.0},{"name":"Kamar Khel","net":-2550.0},{"name":"Hazrat Abad / Hazra Abad / Hazrabat","net":-2550.0},{"name":"Yaseen","net":-2550.0},{"name":"Sardar Khan","net":-3050.0},{"name":"Khyalwar Shah","net":-3050.0},{"name":"Khushal Khan","net":-3050.0},{"name":"Yar Shah","net":-1400.0},{"name":"Shahzad Gul","net":-3050.0},{"name":"Zalib","net":-3050.0},{"name":"Wali Muhammad","net":-3050.0},{"name":"Muhib","net":-3050.0},{"name":"Dunia Gul / Duni Gul","net":-3800.0},{"name":"Hasan, Dunia Gul","net":-2350.0},{"name":"Inamullah, Dunia Gul","net":-1800.0},{"name":"Kimia Gul","net":-3800.0},{"name":"Amjad","net":-3800.0},{"name":"Ibrahim","net":-2450.0},{"name":"Yarmat Shah","net":-3200.0},{"name":"Khanat Shah","net":-3200.0},{"name":"Ikram ullah, Hassan Shah","net":-1550.0},{"name":"Sher Muhammad","net":-3100.0},{"name":"Javid Ahmad / Javid","net":-2800.0},{"name":"Atta rehman, Sher Muhammad","net":-1200.0},{"name":"Stana Gul, Shoiab / Yusaf, Shoiab / Shoaib","net":-2800.0},{"name":"Azmat","net":-2950.0},{"name":"Khalid, Azmat","net":-2950.0},{"name":"Jamat","net":-2950.0},{"name":"Janas, Musa","net":-2400.0},{"name":"Banair","net":-3300.0},{"name":"Khalid Shah","net":-3300.0},{"name":"Zar Shah","net":-1600.0},{"name":"Sabir","net":-1600.0},{"name":"Qadeer","net":-1250.0},{"name":"Dunia Khel","net":-1550.0},{"name":"Samar Gul","net":-1550.0},{"name":"Zarghoon Shah / Zarghon shah","net":-3200.0},{"name":"Shabeer / Shabeer, Zarghon shah","net":-2800.0},{"name":"Munir, Zarghon shah","net":-1250.0},{"name":"Ajmal, Zarghon shah","net":-1250.0},{"name":"Abdul Wahid","net":-850.0},{"name":"Maghul Jan","net":-850.0},{"name":"Saidrahmad","net":-600.0},{"name":"Gul Mar Jan","net":-3850.0},{"name":"Usman, Amat khan","net":-1150.0},{"name":"Aliman, Palawan","net":-850.0},{"name":"Shadi (شادی)","net":-2000.0},{"name":"Hassan shah","net":-2000.0},{"name":"Kareem","net":-600.0},{"name":"Hayat ullah","net":-600.0},{"name":"Muhammad Ullah, Jan khan","net":-600.0},{"name":"Rauf","net":-100.0}];
+const foundationCustomers = [{"name":"Zubair, Amat Khan","net":3000},{"name":"Luqman","net":2400},{"name":"Amat Khan Madarkhel","net":4400},{"name":"Stana Gul Subidar","net":4200},{"name":"Amir Jan, Stana Gul","net":2300},{"name":"AbdullahJan, Stana Gul","net":1950},{"name":"Sarwar, Stana Gul","net":2850},{"name":"Rab Nawaz","net":3200},{"name":"Said Nawaz","net":4400},{"name":"Haleem Shah","net":3800},{"name":"Naik Nawz","net":3800},{"name":"Muhammad Khan","net":4400},{"name":"Jan Khan","net":4400},{"name":"Akhtar Nawz","net":1950},{"name":"Khursheed","net":4400},{"name":"Lal Ghameer","net":4400},{"name":"Said Alam","net":4400},{"name":"A. Rashid","net":4400},{"name":"Gulzad Khan","net":4400},{"name":"Abdul Satar","net":4400},{"name":"Pahlawan","net":3500},{"name":"Kamar Khel","net":4300},{"name":"Hazrat Abad","net":2350},{"name":"Yaseen","net":3600},{"name":"Sardar Khan","net":4100},{"name":"Khyalwar Shah","net":4100},{"name":"Khushal Khan","net":4100},{"name":"Yar Shah","net":1400},{"name":"Shahzad Gul","net":4100},{"name":"Zalib","net":4100},{"name":"Wali Muhammad","net":4100},{"name":"Muhib","net":4100},{"name":"Duni Gul","net":2000},{"name":"Kimia Gul","net":4400},{"name":"Amjad","net":4400},{"name":"Ibrahim","net":2450},{"name":"Yarmat Shah","net":4400},{"name":"Khanat Shah","net":4400},{"name":"Sher Muhammad","net":4400},{"name":"Javid","net":1500},{"name":"Stana Gul, Shoiab","net":1900},{"name":"Yusaf, Shoiab","net":3500},{"name":"Azmat","net":4400},{"name":"Jamat","net":4400},{"name":"Khalid, Azmat","net":4400},{"name":"Janas, Musa","net":2600},{"name":"Banair","net":4300},{"name":"Khalid Shah","net":4300},{"name":"Zar Shah","net":1600},{"name":"Sabir","net":1600},{"name":"Qadeer","net":1250},{"name":"Dunia Khel","net":1550},{"name":"Samar Gul","net":1550},{"name":"Zarghoon Shah","net":4400},{"name":"Shabeer","net":3200},{"name":"Abdul Wahid","net":850},{"name":"Maghul Jan","net":850},{"name":"Saidrahmad","net":600},{"name":"Gul Mar Jan","net":4400},{"name":"Abdullah Jan, Stana Gul","net":2250},{"name":"Javid Ahmad","net":1500},{"name":"Dunia Gul","net":2400},{"name":"Luqman, Amat Khan","net":2000},{"name":"Hazra Abad","net":1300},{"name":"Asghar, Muhammad Khan","net":2450},{"name":"Hasan, Dunia Gul","net":2350},{"name":"Inamullah, Dunia Gul","net":1800},{"name":"Ikram ullah, Hassan Shah","net":1550},{"name":"Shoaib","net":1050},{"name":"Usman, Amat khan","net":1150},{"name":"Rab Nawaz, Muhammad khan","net":1200},{"name":"Ajmal, Zarghon shah","net":1250},{"name":"Shabeer, Zarghon shah","net":1200},{"name":"Munir, Zarghon shah","net":1250},{"name":"Aliman, Palawan","net":850},{"name":"Hazrabat","net":650},{"name":"Javid Ahmad Sher Muhammad","net":900},{"name":"Atta rehman, Sher Muhammad","net":1200},{"name":"Kareem","net":600},{"name":"Hayat ullah","net":600},{"name":"Palawan","net":600},{"name":"Naik Nawaz, Jan khan","net":600},{"name":"Haleem Shah, Jan khan","net":600},{"name":"Muhammad Ullah, Jan khan","net":600},{"name":"Shadi (شادی) \u0000 ٔ","net":2000},{"name":"Hassan shah","net":2000},{"name":"Rauf","net":100}];
 
 function normalizeFoundationName(value) {
   return String(value || "").normalize("NFKC").trim().replace(/\\s+/g, " ").toLocaleLowerCase();
@@ -1435,14 +1437,11 @@ function normalizeFoundationName(value) {
 async function importFoundationFundCustomers() {
   try {
     if (!window.__khataBridge) return;
-    const importMarkerRef = doc(db, "app_meta", "foundation_fund_import_v1");
+    const importMarkerRef = doc(db, "app_meta", "foundation_fund_import_v2");
     const previousImport = await getDoc(importMarkerRef);
-    if (previousImport.exists()) {
-      console.info("Foundation Fund spreadsheet import was already completed.");
-      return;
-    }
+    if (previousImport.exists()) return;
 
-    // Ensure the named khata exists in the shared Khatas folder.
+    // Find or create only the named foundation-fund khata.
     let khataList = window.__khataBridge.getKhatas() || [];
     let fundKhata = khataList.find(k => normalizeFoundationName(k.name) === normalizeFoundationName(FOUNDATION_KHATA_NAME));
     if (!fundKhata) {
@@ -1452,61 +1451,57 @@ async function importFoundationFundCustomers() {
       window.__khataBridge.setCloudKhatas(mergedKhatas);
     }
 
-    // Open the target khata on both devices after the shared import.
-    await window.__khataCloudSaveSharedState({ currentKhataId: fundKhata.id });
-    window.__khataBridge.setCloudSharedState({ currentKhataId: fundKhata.id });
-
     const collectionName = fundKhata.id === "main" ? "customers" : "customers_" + fundKhata.id;
     window.__khataBindFirestore(collectionName, fundKhata.id);
 
-    const existingSnapshot = await getDocs(collection(db, collectionName));
-    const existingByName = new Map();
-    existingSnapshot.docs.forEach(snapDoc => {
-      const item = snapDoc.data() || {};
-      if (!item.isDeleted && item.name) existingByName.set(normalizeFoundationName(item.name), snapDoc.id);
-    });
-
-    let added = 0;
-    let updated = 0;
-    for (let i = 0; i < foundationCustomers.length; i++) {
-      const source = foundationCustomers[i];
-      const normalized = normalizeFoundationName(source.name);
-      const existingId = existingByName.get(normalized);
-      const documentId = existingId || ("foundation_import_" + String(i + 1).padStart(3, "0"));
-
-      // Source spreadsheet defines Net Balance = Total You Got - Total You Gave.
-      // The app calculates balance as udhar - wasuli, so map the signed net
-      // directly to one opening entry to preserve the exact displayed net balance.
-      const amount = Math.abs(source.net);
-      const entries = amount > 0 ? [{
-        type: source.net >= 0 ? "udhar" : "wasuli",
-        amt: amount,
-        det: "Opening Net Balance (Excel: Got - Gave)",
-        date: FOUNDATION_IMPORT_DATE
-      }] : [];
-
-      await setDoc(doc(db, collectionName, documentId), {
-        name: source.name,
-        phone: "",
-        entries,
-        createdAt: FOUNDATION_IMPORT_TIMESTAMP,
-        updatedAt: FOUNDATION_IMPORT_TIMESTAMP,
-        importSource: "Customer_Balances_Unique.xlsx",
-        importedNetBalance: source.net
-      }, { merge: true });
-      if (existingId) updated++;
-      else added++;
+    // Replace every old customer in this one fund collection; other khatas are untouched.
+    const oldSnapshot = await getDocs(collection(db, collectionName));
+    for (const oldDoc of oldSnapshot.docs) {
+      await deleteDoc(doc(db, collectionName, oldDoc.id));
     }
 
-    // Refresh the target collection so the newly imported customers appear immediately.
+    const importDate = "16 Dec 2026 | 12:00 AM";
+    const importTimestamp = new Date("2026-12-16T00:00:00+05:00").getTime();
+    for (let i = 0; i < foundationCustomers.length; i++) {
+      const customer = foundationCustomers[i];
+      const documentId = "foundation_fund_v2_" + String(i + 1).padStart(3, "0");
+      await setDoc(doc(db, collectionName, documentId), {
+        name: customer.name,
+        phone: "",
+        entries: customer.net > 0 ? [{
+          type: "udhar",
+          amt: customer.net,
+          det: "Opening You Gave Net Balance (PDF report 22 Dec 2022 – 16 Dec 2026)",
+          date: importDate
+        }] : [],
+        createdAt: importTimestamp,
+        updatedAt: importTimestamp,
+        importSource: "Foundation_Fund_Report_22Dec2022-16Dec2026.pdf",
+        importedNetBalance: customer.net
+      });
+    }
+
+    await setDoc(importMarkerRef, {
+      completed: true,
+      khataId: fundKhata.id,
+      customerCount: foundationCustomers.length,
+      totalYouGaveNetBalance: foundationCustomers.reduce((sum, c) => sum + c.net, 0),
+      completedAt: Date.now()
+    });
+
+    await window.__khataCloudSaveSharedState({ currentKhataId: fundKhata.id });
+    window.__khataBridge.setCloudSharedState({ currentKhataId: fundKhata.id });
     window.__khataBindFirestore(collectionName, fundKhata.id);
     const status = document.getElementById("setStatus");
-    if (status) status.innerText = "Online · Fund customers synced (" + added + " added, " + updated + " balances updated)";
-    console.info("Foundation Fund customer import complete:", { added, updated, total: foundationCustomers.length });
+    if (status) status.innerText = "Online · Foundation Fund customers replaced (" + foundationCustomers.length + ")";
+    console.info("Foundation Fund customer replacement complete:", {
+      customers: foundationCustomers.length,
+      totalYouGaveNetBalance: foundationCustomers.reduce((sum, c) => sum + c.net, 0)
+    });
   } catch (error) {
-    console.error("Foundation Fund import failed:", error);
+    console.error("Foundation Fund replacement failed:", error);
     const status = document.getElementById("setStatus");
-    if (status) status.innerText = "Import failed — check internet / Firebase permissions";
+    if (status) status.innerText = "Replacement failed — check internet / Firebase permissions";
   }
 }
 
