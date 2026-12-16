@@ -504,6 +504,9 @@ h3{font-size:14px}
   }
 
   function render(){
+    // Preserve the customer's exact position in the list whenever rows are refreshed.
+    // This prevents the list jumping to the top after sending a message or updating data.
+    const __homeScrollY = (currentPage === 'home') ? (window.scrollY || document.documentElement.scrollTop || 0) : null;
     const searchEl = document.getElementById('search');
     let q = (searchEl ? searchEl.value : '') || '';
     q = q.trim().toLowerCase();
@@ -530,6 +533,11 @@ h3{font-size:14px}
     document.getElementById('tBaqaya').innerText = tu - tw;
     document.getElementById('setCount').innerText = data.length;
     if(currentPage === 'customer' && activeCustomerId){ renderCustomerPage(); }
+    if(__homeScrollY !== null){
+      requestAnimationFrame(()=>{
+        if(currentPage === 'home') window.scrollTo({top:__homeScrollY, left:0, behavior:'instant'});
+      });
+    }
   }
 
   function renderNewTxPage(){
@@ -749,10 +757,10 @@ h3{font-size:14px}
     window.scrollTo({top:0});
   };
 
-  window.openCustomerPage = (id)=>{ activeCustomerId = id; pendingTxType = null; showItemBox = false; showCustSettings = false; editingEntryIndex = null; showPage('customer'); };
+  window.openCustomerPage = (id)=>{ window.saveHomeListScroll(); activeCustomerId = id; pendingTxType = null; showItemBox = false; showCustSettings = false; editingEntryIndex = null; showPage('customer'); };
   window.openNewTxScreen = (custId, type, ev)=>{ if(ev) ev.stopPropagation(); activeCustomerId = custId; pendingTxType = type || 'udhar'; showItemBox = false; showPage('new-tx'); };
   window.backToCustomerDetail = ()=>{ showPage('customer'); };
-  window.backToCustomerList = ()=>{ showPage('home'); };
+  window.backToCustomerList = ()=>{ showPage('home'); window.restoreHomeListScroll(); };
   window.openAddCustomerPage = ()=>{
     document.getElementById('addName').value='';
     document.getElementById('addPhone').value='';
@@ -954,10 +962,40 @@ h3{font-size:14px}
     let amount=String(total); // WhatsApp اور SMS میں بیلنس کے ہندسوں کے درمیان comma نہ لگائیں
     return `ڈاکٹر خوشحال خان کا بقایا فورآ بھیج دو = ${amount} روپے\nEasypaisa 03078353189\nJazzcash 03078353189`;
   };
+  // Preserve list position when Android switches to WhatsApp/SMS and returns.
+  const HOME_LIST_SCROLL_KEY = 'afridi_khata_home_scroll_v2';
+  window.saveHomeListScroll = ()=>{
+    try {
+      if(currentPage === 'home') {
+        const y = Math.max(0, window.scrollY || document.documentElement.scrollTop || document.body.scrollTop || 0);
+        sessionStorage.setItem(HOME_LIST_SCROLL_KEY, String(y));
+      }
+    } catch(e) {}
+  };
+  window.restoreHomeListScroll = ()=>{
+    try {
+      const saved = sessionStorage.getItem(HOME_LIST_SCROLL_KEY);
+      if(saved === null || currentPage !== 'home') return;
+      const y = Math.max(0, Number(saved) || 0);
+      requestAnimationFrame(()=>{
+        window.scrollTo(0, y);
+        requestAnimationFrame(()=>window.scrollTo(0, y));
+      });
+      setTimeout(()=>{ if(currentPage === 'home') window.scrollTo(0, y); }, 300);
+    } catch(e) {}
+  };
+  window.addEventListener('pageshow', ()=>window.restoreHomeListScroll());
+  document.addEventListener('visibilitychange', ()=>{
+    if(document.visibilityState === 'visible') window.restoreHomeListScroll();
+    else window.saveHomeListScroll();
+  });
+  window.addEventListener('focus', ()=>window.restoreHomeListScroll());
+
   window.sendWhatsApp = (id)=>{
     let c=data.find(x=>x.id==id);
     if(!c) return;
     if(!c.phone) return alert('موبائل نمبر موجود نہیں ہے');
+    window.saveHomeListScroll();
     let ph=c.phone.replace(/[\s\-+]/g,'');
     if(ph.startsWith('0')) ph='92'+ph.substring(1);
     let msg=buildCustomerMessage(c);
@@ -967,6 +1005,7 @@ h3{font-size:14px}
     let c=data.find(x=>x.id==id);
     if(!c) return;
     if(!c.phone) return alert('موبائل نمبر موجود نہیں ہے');
+    window.saveHomeListScroll();
     let msg=buildCustomerMessage(c);
     window.open('sms:'+c.phone+'?body='+encodeURIComponent(msg),'_blank');
   };
