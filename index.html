@@ -123,16 +123,22 @@ h3{font-size:14px}
 .nt-key-plus{background:#dcfce7;color:#15803d}
 .nt-save-btn{background:#16a34a;color:#fff;padding:10px;font-size:14px;font-weight:800;border-radius:8px;letter-spacing:0.4px;margin-top:0;flex-shrink:0}
 .nt-save-btn.gave{background:#dc2626}
-.ac-wrap{min-height:100vh;display:flex;flex-direction:column;background:#f8fafc}
-.ac-header{background:#0f766e;color:#fff;padding:12px 14px;display:flex;align-items:center;gap:12px}
-.ac-body{padding:14px;flex:1;display:flex;flex-direction:column;gap:12px}
-.ac-label{font-size:13px;font-weight:700;color:#334155;margin-bottom:-6px}
-.ac-input{background:#fff;border:1.5px solid #cbd5e1!important;border-radius:10px!important;padding:13px 12px!important;font-size:15px!important}
+.ac-wrap{height:100vh;height:100dvh;min-height:0;display:flex;flex-direction:column;background:#f8fafc;overflow:hidden}
+.ac-header{background:#0f766e;color:#fff;padding:9px 14px;display:flex;align-items:center;gap:12px;flex-shrink:0}
+.ac-body{padding:8px 12px 10px;flex:1;min-height:0;display:flex;flex-direction:column;gap:7px;overflow:hidden}
+.ac-label{font-size:13px;font-weight:700;color:#334155;margin:0;width:66px;flex:0 0 66px}.ac-field-row{display:flex;align-items:center;gap:8px;flex-shrink:0;background:#fff;border:1.5px solid #cbd5e1;border-radius:8px;padding:0 9px;min-height:44px}.ac-field-row .ac-input{border:0!important;box-shadow:none!important;background:transparent!important;flex:1;min-width:0;padding:9px 2px!important}.ac-field-row:focus-within{border-color:#0f766e}
+.ac-input{background:#fff;border:1.5px solid #cbd5e1!important;border-radius:8px!important;padding:9px 11px!important;font-size:16px!important;margin:0!important;min-height:42px;flex-shrink:0}
 .ac-input:focus{border-color:#0f766e!important}
-.ac-amt-wrap{display:flex;align-items:center;gap:8px;background:#fff;border:1.5px solid #cbd5e1;border-radius:10px;padding:0 12px}
+.ac-amt-wrap{display:flex;align-items:center;gap:8px;background:#fff;border:1.5px solid #cbd5e1;border-radius:8px;padding:0 11px;min-height:42px;flex-shrink:0}
 .ac-amt-wrap input{border:0!important;padding:13px 0!important;font-size:17px!important;font-weight:800!important}
-.ac-save-btn{background:#0f766e;color:#fff;padding:14px;font-size:15px;font-weight:800;border-radius:10px;margin-top:8px}
+.ac-save-btn{background:#0f766e;color:#fff;padding:11px;font-size:14px;font-weight:800;border-radius:9px;margin:0;flex:1}
 .ac-cancel-btn{background:#e2e8f0;color:#334155;padding:12px;font-size:14px;font-weight:700;border-radius:10px}
+.ac-back-floating{position:fixed;right:14px;bottom:14px;z-index:150;width:48px;height:48px;min-width:48px;padding:0;border-radius:50%;background:#0f766e;color:#fff;font-size:27px;font-weight:900;line-height:1;display:flex;align-items:center;justify-content:center;box-shadow:0 3px 12px #0004}
+#page-add-customer .ac-body{padding:10px 12px 72px;gap:7px}
+#page-add-customer .ac-field-row{min-height:46px}
+#page-add-customer #addCalcGrid{min-height:0;flex:1 1 auto}
+#page-add-customer .ac-save-btn{min-height:44px;flex:1 1 auto}
+#page-add-customer .ac-save-row{display:flex;gap:8px;align-items:center;flex-shrink:0;padding-right:54px}
 .fixed-area{position:fixed;bottom:0;left:0;right:0;background:#fff;box-shadow:0 -3px 10px #0003;z-index:100}
 .fixed-form{padding:7px 8px 3px 8px;border-bottom:1px solid #e2e8f0}
 .nav{display:flex;padding:5px;gap:5px}
@@ -190,19 +196,12 @@ h3{font-size:14px}
 
 <div id="page-add-customer" class="page">
   <div class="ac-wrap">
-    <div class="ac-header">
-      <button class="kh-icon-btn" onclick="backToCustomerList()">←</button>
-      <div><div class="nt-title">Add New Customer</div><div class="nt-sub" id="acKhataName">AFRIDI KHATA</div></div>
-    </div>
     <div class="ac-body">
-      <div style="text-align:center;font-size:42px;margin:6px 0 0 0">👤</div>
-      <label class="ac-label">Customer Name *</label>
-      <input id="addName" class="ac-input" type="text" placeholder="e.g. Ahmed Khan" autocomplete="off">
-      <label class="ac-label">Mobile Number (Optional)</label>
-      <input id="addPhone" class="ac-input" type="tel" placeholder="e.g. 0300 1234567" autocomplete="off">
-      <label class="ac-label">Pehla Udhar - Pehla Balance (Optional)</label>
-      <div class="ac-amt-wrap"><span style="font-weight:800;color:#dc2626;font-size:16px">Rs</span><input id="addAmount" type="text" placeholder="0 - Calculator se likhein" inputmode="none" autocomplete="off" readonly></div>
-      <div class="nt-calc-grid" id="addCalcGrid" style="margin-top:2px">
+      <div class="ac-field-row"><label class="ac-label" for="addName">Name</label><input id="addName" class="ac-input" type="text" aria-label="Name" autocomplete="off"></div>
+      <div class="ac-field-row"><label class="ac-label" for="addPhone">Phone</label><input id="addPhone" class="ac-input" type="tel" aria-label="Phone" autocomplete="off"></div>
+      <div class="ac-field-row"><label class="ac-label" for="addAmount">Amount</label><input id="addAmount" class="ac-input" style="border:0!important;box-shadow:none!important;background:transparent!important;padding-left:0!important" type="text" inputmode="none" autocomplete="off" readonly aria-label="Amount"></div>
+      <div class="ac-field-row"><label class="ac-label" for="addNote">Note</label><input id="addNote" class="ac-input" type="text" aria-label="Note" autocomplete="off"></div>
+      <div class="nt-calc-grid" id="addCalcGrid" style="margin-top:0">
         <button class="nt-key" type="button" onclick="pressAddCalcKey('C')">C</button>
         <button class="nt-key nt-key-op" type="button" onclick="pressAddCalcKey('÷')">÷</button>
         <button class="nt-key nt-key-op" type="button" onclick="pressAddCalcKey('×')">×</button>
@@ -224,8 +223,11 @@ h3{font-size:14px}
         <button class="nt-key" type="button" onclick="pressAddCalcKey('00')">00</button>
         <button class="nt-key nt-key-plus" type="button" onclick="pressAddCalcKey('+')">+</button>
       </div>
-      <button class="ac-save-btn" id="btnAddCust">SAVE CUSTOMER</button>
-      <button class="ac-cancel-btn" onclick="backToCustomerList()">CANCEL</button>
+      <div class="ac-save-row">
+        <button class="ac-save-btn" id="btnAddCust">SAVE CUSTOMER</button>
+      </div>
+    </div>
+    <button class="ac-back-floating" type="button" onclick="backToCustomerList()" aria-label="Back" title="Back">←</button>
     </div>
   </div>
 </div>
@@ -717,7 +719,7 @@ h3{font-size:14px}
       document.body.classList.add('add-mode');
       document.getElementById('globalHeader').style.display='none';
       document.getElementById('mainFixedArea').style.display='none';
-      document.getElementById('acKhataName').innerText = getCurrentKhata().name;
+      const acKhataName = document.getElementById('acKhataName'); if(acKhataName) acKhataName.innerText = getCurrentKhata().name;
       document.getElementById('page-add-customer').classList.add('active');
       setTimeout(()=>{ let el=document.getElementById('addName'); if(el) el.focus(); },100);
     } else if(p=='home'){
@@ -755,6 +757,7 @@ h3{font-size:14px}
     document.getElementById('addName').value='';
     document.getElementById('addPhone').value='';
     document.getElementById('addAmount').value='';
+    document.getElementById('addNote').value='';
     showPage('add-customer');
   };
   document.getElementById('btnToggleAdd').onclick = ()=>{ openAddCustomerPage(); };
@@ -784,6 +787,7 @@ h3{font-size:14px}
     let n = document.getElementById('addName').value.trim();
     let p = document.getElementById('addPhone').value.trim();
     let rawAmt = (document.getElementById('addAmount').value || '').trim();
+    let customerNote = (document.getElementById('addNote').value || '').trim();
     let evAmt = evaluateExpr(rawAmt);
     let amt = evAmt !== null ? +evAmt : 0;
     if(!n) return alert('Enter Name');
@@ -800,14 +804,14 @@ h3{font-size:14px}
     if(amt>0){ let dt = formatNowDateTime(); entries = [{type:'udhar', amt:amt, det:'Pehla Udhar', date:dt.full}]; }
     let tempId = 'local_' + Date.now();
     const nowStamp = Date.now();
-    let newCust = {id:tempId, name:n, phone:p, entries:entries, createdAt:nowStamp, updatedAt:nowStamp, _local:true};
+    let newCust = {id:tempId, name:n, phone:p, note:customerNote, entries:entries, createdAt:nowStamp, updatedAt:nowStamp, _local:true};
     data.unshift(newCust);
     saveCache();
     render();
-    document.getElementById('addName').value=''; document.getElementById('addPhone').value=''; document.getElementById('addAmount').value='';
+    document.getElementById('addName').value=''; document.getElementById('addPhone').value=''; document.getElementById('addAmount').value=''; document.getElementById('addNote').value='';
     showPage('home');
     if(typeof window.__khataCloudAddCustomer === 'function'){
-      await window.__khataCloudAddCustomer(tempId, {name:n, phone:p, entries:entries, createdAt:nowStamp, updatedAt:nowStamp});
+      await window.__khataCloudAddCustomer(tempId, {name:n, phone:p, note:customerNote, entries:entries, createdAt:nowStamp, updatedAt:nowStamp});
     } else {
       alert('Offline Saved');
     }
