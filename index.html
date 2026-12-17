@@ -10,6 +10,7 @@ body{margin:0;background:#f1f5f9;padding:8px;padding-bottom:110px;overflow-x:hid
 body.cust-mode{padding:0;padding-bottom:78px;background:#efeae2}
 body.tx-mode{padding:0;padding-bottom:16px;background:#f8fafc}
 body.add-mode{padding:0;padding-bottom:16px;background:#f8fafc}
+body.tx-detail-mode{padding:0;padding-bottom:16px;background:#f8fafc}
 h1{text-align:center;color:#0f766e;margin:5px 0;font-size:18px}
 .box{background:#fff;padding:8px;border-radius:10px;margin-bottom:8px;box-shadow:0 1px 5px #0001}
 input,select{width:100%;padding:9px;margin:4px 0;border:1px solid #cbd5e1;border-radius:7px;font-size:13px}
@@ -163,6 +164,26 @@ h3{font-size:14px}
 .biz-edit-btns button{width:auto;padding:5px 10px;font-size:11px}
 #newBizForm{display:none;background:#f8fafc;padding:10px;border-radius:10px;margin-top:10px;border:1px solid #e2e8f0}
 #newBizForm.open{display:block}
+.td-wrap{height:100vh;height:100dvh;min-height:0;display:flex;flex-direction:column;background:#f8fafc;overflow:hidden}
+.td-header{background:#0f766e;color:#fff;padding:12px 14px;display:flex;align-items:center;gap:12px;flex-shrink:0}
+.td-title{font-size:16px;font-weight:800}
+.td-sub{font-size:12px;color:#ccfbf1}
+.td-body{padding:12px;flex:1;min-height:0;overflow-y:auto;display:flex;flex-direction:column;gap:10px}
+.td-card{background:#fff;border-radius:12px;padding:14px;box-shadow:0 1px 4px #0001;border:1px solid #e2e8f0}
+.td-amt-big{font-size:28px;font-weight:900;text-align:center;margin:4px 0 8px}
+.td-amt-big.gave{color:#dc2626}
+.td-amt-big.got{color:#16a34a}
+.td-type-badge{display:inline-block;font-size:12px;font-weight:800;padding:4px 10px;border-radius:6px;margin:0 auto 10px}
+.td-type-badge.gave{background:#fee2e2;color:#b91c1c}
+.td-type-badge.got{background:#dcfce7;color:#15803d}
+.td-field{margin-bottom:10px}
+.td-field label{display:block;font-size:11px;font-weight:700;color:#0f766e;margin-bottom:3px}
+.td-field input,.td-field select{width:100%;padding:10px;border:1.5px solid #cbd5e1;border-radius:8px;font-size:14px;background:#fff}
+.td-field input:focus,.td-field select:focus{border-color:#0f766e;outline:none}
+.td-actions{display:flex;gap:8px;margin-top:8px;flex-shrink:0;padding:0 12px 16px}
+.td-actions button{flex:1;padding:12px;font-size:14px;font-weight:800;border-radius:9px}
+.td-meta-row{display:flex;justify-content:space-between;font-size:12px;color:#64748b;margin-top:6px}
+.td-bal-info{background:#f0fdfa;border:1px solid #99f6e4;border-radius:8px;padding:10px;text-align:center;font-size:13px;font-weight:700;color:#0f766e}
 </style></head><body>
 
 <div id="globalHeader">
@@ -194,6 +215,7 @@ h3{font-size:14px}
 
 <div id="page-customer" class="page"><div id="customerPageContent"></div></div>
 <div id="page-new-tx" class="page"><div id="newTxPageContent"></div></div>
+<div id="page-tx-detail" class="page"><div id="txDetailPageContent"></div></div>
 
 <div id="page-add-customer" class="page">
   <div class="ac-wrap">
@@ -539,6 +561,7 @@ h3{font-size:14px}
     document.getElementById('tBaqaya').innerText = tu - tw;
     document.getElementById('setCount').innerText = data.length;
     if(currentPage === 'customer' && activeCustomerId){ renderCustomerPage(); }
+    if(currentPage === 'tx-detail' && activeCustomerId && editingEntryIndex !== null){ renderTxDetailPage(); }
     if(__homeScrollY !== null){
       requestAnimationFrame(()=>{
         if(currentPage === 'home') window.scrollTo({top:__homeScrollY, left:0, behavior:'instant'});
@@ -640,40 +663,16 @@ h3{font-size:14px}
     let streamHtml = Object.keys(grouped).map(dateKey=>{
       let cardsHtml = grouped[dateKey].map(item=>{
         let isGave = item.type === 'udhar';
-        let isEditing = (editingEntryIndex === item.idx);
         let badgeCls = item.balAfter > 0 ? 'got' : (item.balAfter < 0 ? 'gave' : 'zero');
-        let editFormHtml = isEditing ? `
-          <div class="kh-tx-edit-box" onclick="event.stopPropagation()">
-            <div style="font-weight:800;font-size:11px;color:#0f766e;margin-bottom:4px">✎ Edit Transaction</div>
-            <label>Amount (Rs)</label>
-            <input id="tx-edit-amt-${item.idx}" type="number" value="${item.amt}" style="padding:6px;margin:2px 0">
-            <label>Date</label>
-            <input id="tx-edit-date-${item.idx}" type="text" value="${item.datePart}" style="padding:6px;margin:2px 0">
-            <label>Time</label>
-            <input id="tx-edit-time-${item.idx}" type="text" value="${item.timePart}" style="padding:6px;margin:2px 0">
-            <label>Type</label>
-            <select id="tx-edit-type-${item.idx}" style="padding:6px;margin:2px 0">
-              <option value="udhar" ${item.type=='udhar'?'selected':''}>You Gave / Udhar (+)</option>
-              <option value="wasuli" ${item.type=='wasuli'?'selected':''}>You Got / Payment (-)</option>
-            </select>
-            <label>Detail</label>
-            <input id="tx-edit-det-${item.idx}" type="text" value="${item.det||''}" style="padding:6px;margin:2px 0">
-            <div class="flex" style="margin-top:6px">
-              <button class="btn-green" style="padding:6px;font-size:11px" onclick="saveTxEdit('${c.id}',${item.idx})">SAVE</button>
-              <button class="btn-back" style="padding:6px 8px;font-size:11px" onclick="toggleTxEdit(${item.idx})">CANCEL</button>
-              <button class="btn-red" style="width:auto;padding:6px 8px;font-size:11px" onclick="delTxAt('${c.id}',${item.idx},event)">DELETE</button>
-            </div>
-          </div>` : '';
         return `
           <div class="kh-tx-row">
-            <div class="kh-tx-card ${isEditing?'editing':''}" onclick="toggleTxEdit(${item.idx})">
+            <div class="kh-tx-card" onclick="openTxDetailPage('${c.id}',${item.idx})">
               <div class="kh-tx-amt ${isGave?'gave':'got'}">Rs. ${Number(item.amt).toLocaleString()}</div>
               <div class="kh-tx-det">${item.det || (isGave ? 'You Gave' : 'You Got')}</div>
               <div class="kh-tx-foot">
                 <span class="kh-bal-badge ${badgeCls}">Balance: Rs. ${Number(item.balAfter).toLocaleString()}</span>
                 <span class="kh-tx-meta">${item.timePart} ☁</span>
               </div>
-              ${editFormHtml}
             </div>
           </div>`;
       }).join('');
@@ -710,17 +709,94 @@ h3{font-size:14px}
     `;
   }
 
+  function renderTxDetailPage(){
+    let box = document.getElementById('txDetailPageContent');
+    if(!box) return;
+    let c = data.find(x=>x.id==activeCustomerId);
+    if(!c || !c.entries || editingEntryIndex === null || !c.entries[editingEntryIndex]){
+      box.innerHTML = `<div class="td-header"><button class="kh-icon-btn" onclick="backToCustomerDetail()">←</button><div class="td-title">Transaction Not Found</div></div>`;
+      return;
+    }
+    let entry = c.entries[editingEntryIndex];
+    let isGave = entry.type === 'udhar';
+    let parts = splitDateTime(entry.date);
+    // Compute running balance up to this entry
+    let runBal = 0;
+    for(let i=0; i<=editingEntryIndex; i++){
+      let x = c.entries[i];
+      runBal += (x.type=='udhar' ? (+x.amt||0) : -(+x.amt||0));
+    }
+    let typeLabel = isGave ? 'You Gave (Udhar)' : 'You Got (Payment)';
+    box.innerHTML = `
+      <div class="td-wrap">
+        <div class="td-header">
+          <button class="kh-icon-btn" title="Back" onclick="backToCustomerDetail()">←</button>
+          <div>
+            <div class="td-title">Transaction Details</div>
+            <div class="td-sub">${c.name}${c.phone ? ' • ' + c.phone : ''}</div>
+          </div>
+        </div>
+        <div class="td-body">
+          <div class="td-card" style="text-align:center">
+            <div class="td-type-badge ${isGave?'gave':'got'}">${typeLabel}</div>
+            <div class="td-amt-big ${isGave?'gave':'got'}">Rs. ${Number(entry.amt).toLocaleString()}</div>
+            <div class="td-bal-info">Balance after this: Rs. ${Number(runBal).toLocaleString()}</div>
+            <div class="td-meta-row">
+              <span>${parts.dateStr}</span>
+              <span>${parts.timePart}</span>
+            </div>
+          </div>
+          <div class="td-card">
+            <div class="td-field">
+              <label>Amount (Rs)</label>
+              <input id="td-amt" type="number" value="${entry.amt}" inputmode="decimal">
+            </div>
+            <div class="td-field">
+              <label>Type</label>
+              <select id="td-type">
+                <option value="udhar" ${entry.type=='udhar'?'selected':''}>You Gave / Udhar (+)</option>
+                <option value="wasuli" ${entry.type=='wasuli'?'selected':''}>You Got / Payment (-)</option>
+              </select>
+            </div>
+            <div class="td-field">
+              <label>Date</label>
+              <input id="td-date" type="text" value="${parts.dateStr}">
+            </div>
+            <div class="td-field">
+              <label>Time</label>
+              <input id="td-time" type="text" value="${parts.timePart}">
+            </div>
+            <div class="td-field">
+              <label>Detail / Note</label>
+              <input id="td-det" type="text" value="${(entry.det||'').replace(/"/g,'&quot;')}">
+            </div>
+          </div>
+        </div>
+        <div class="td-actions">
+          <button class="btn-green" onclick="saveTxDetailEdit('${c.id}',${editingEntryIndex})">SAVE CHANGES</button>
+          <button class="btn-red" onclick="delTxFromDetail('${c.id}',${editingEntryIndex})">DELETE</button>
+        </div>
+      </div>
+    `;
+  }
+
   window.showPage = (p)=>{
     currentPage = p;
     document.querySelectorAll('.page').forEach(e=>e.classList.remove('active'));
     document.querySelectorAll('.nav button').forEach(e=>e.classList.remove('active'));
-    document.body.classList.remove('cust-mode', 'tx-mode', 'add-mode');
+    document.body.classList.remove('cust-mode', 'tx-mode', 'add-mode', 'tx-detail-mode');
     if(p=='new-tx'){
       document.body.classList.add('tx-mode');
       document.getElementById('globalHeader').style.display='none';
       document.getElementById('mainFixedArea').style.display='none';
       document.getElementById('page-new-tx').classList.add('active');
       renderNewTxPage();
+    } else if(p=='tx-detail'){
+      document.body.classList.add('tx-detail-mode');
+      document.getElementById('globalHeader').style.display='none';
+      document.getElementById('mainFixedArea').style.display='none';
+      document.getElementById('page-tx-detail').classList.add('active');
+      renderTxDetailPage();
     } else if(p=='customer'){
       document.body.classList.add('cust-mode');
       document.getElementById('globalHeader').style.display='none';
@@ -765,7 +841,12 @@ h3{font-size:14px}
 
   window.openCustomerPage = (id)=>{ window.saveHomeListScroll(); activeCustomerId = id; pendingTxType = null; showItemBox = false; showCustSettings = false; editingEntryIndex = null; showPage('customer'); };
   window.openNewTxScreen = (custId, type, ev)=>{ if(ev) ev.stopPropagation(); activeCustomerId = custId; pendingTxType = type || 'udhar'; showItemBox = false; showPage('new-tx'); };
-  window.backToCustomerDetail = ()=>{ showPage('customer'); };
+  window.openTxDetailPage = (custId, entryIndex)=>{
+    activeCustomerId = custId;
+    editingEntryIndex = entryIndex;
+    showPage('tx-detail');
+  };
+  window.backToCustomerDetail = ()=>{ editingEntryIndex = null; showPage('customer'); };
   window.backToCustomerList = ()=>{ showPage('home'); window.restoreHomeListScroll(); };
   window.openAddCustomerPage = ()=>{
     document.getElementById('addName').value='';
@@ -910,15 +991,14 @@ h3{font-size:14px}
       alert('Offline Saved');
     }
   };
-  window.toggleTxEdit = (entryIndex)=>{ editingEntryIndex = (editingEntryIndex === entryIndex) ? null : entryIndex; renderCustomerPage(); };
-  window.saveTxEdit = async (custId, entryIndex)=>{
+  window.saveTxDetailEdit = async (custId, entryIndex)=>{
     let c = data.find(x=>x.id==custId);
     if(!c || !c.entries || !c.entries[entryIndex]) return;
-    let amtEl = document.getElementById('tx-edit-amt-' + entryIndex);
-    let dateEl = document.getElementById('tx-edit-date-' + entryIndex);
-    let timeEl = document.getElementById('tx-edit-time-' + entryIndex);
-    let detEl = document.getElementById('tx-edit-det-' + entryIndex);
-    let typeEl = document.getElementById('tx-edit-type-' + entryIndex);
+    let amtEl = document.getElementById('td-amt');
+    let dateEl = document.getElementById('td-date');
+    let timeEl = document.getElementById('td-time');
+    let detEl = document.getElementById('td-det');
+    let typeEl = document.getElementById('td-type');
     let newAmt = amtEl ? +amtEl.value : c.entries[entryIndex].amt;
     if(!newAmt || newAmt <= 0) return alert('Durust raqam darj karein.');
     let dVal = dateEl ? dateEl.value.trim() : '';
@@ -929,24 +1009,28 @@ h3{font-size:14px}
     let newDet = detEl ? detEl.value.trim() : c.entries[entryIndex].det;
     c.entries[entryIndex] = { ...c.entries[entryIndex], type: newType, amt: newAmt, date: finalDate, det: newDet || (newType == 'udhar' ? 'You Gave' : 'You Got') };
     c.updatedAt = Date.now();
-    editingEntryIndex = null; saveCache(); renderCustomerPage(); render();
+    editingEntryIndex = null;
+    saveCache();
+    showPage('customer');
+    render();
     if(typeof window.__khataCloudUpdateEntries === 'function'){
       await window.__khataCloudUpdateEntries(custId, c.entries, true, c.updatedAt);
     } else {
       alert('Offline Saved');
     }
   };
-  window.delTxAt = async (custId, entryIndex, ev)=>{
-    if(ev) ev.stopPropagation();
+  window.delTxFromDetail = async (custId, entryIndex)=>{
     if(!confirm('Is transaction ko delete karein?')) return;
     let c = data.find(x=>x.id==custId);
     if(!c || !c.entries) return;
-    const removedEntry=c.entries[entryIndex];
+    const removedEntry = c.entries[entryIndex];
     addToRecycle({kind:'transaction',name:c.name+' — '+(removedEntry.det||'Transaction'),customerName:c.name,customerId:custId,entry:removedEntry});
     c.entries = c.entries.filter((_, idx)=> idx !== entryIndex);
-    if(editingEntryIndex === entryIndex) editingEntryIndex = null;
+    editingEntryIndex = null;
     c.updatedAt = Date.now();
-    saveCache(); renderCustomerPage(); render();
+    saveCache();
+    showPage('customer');
+    render();
     if(typeof window.__khataCloudUpdateEntries === 'function'){
       await window.__khataCloudUpdateEntries(custId, c.entries, false, c.updatedAt);
     }
@@ -961,11 +1045,6 @@ h3{font-size:14px}
     if(typeof window.__khataCloudUpdateProfile === 'function' && !String(id).startsWith('local_')) await window.__khataCloudUpdateProfile(id,{isDeleted:true,deletedAt:Date.now(),updatedAt:Date.now()});
   };
   window.buildCustomerMessage = (c)=>{
-    const currentKhata = getCurrentKhata();
-    const khataName = String(currentKhata && currentKhata.name || '').normalize('NFKC').trim();
-    if((currentKhata && currentKhata.id === 'foundation_fund') || khataName === 'فوتگی اینڈ فاتحہ خوانی فاؤنڈیشن فنڈ'){
-      return 'آپ کا میعاد ختم ہو رہا ہے ۔ فنڈ کے روپے فورآ بھیج دو';
-    }
     let e=c.entries||[];
     let u=e.filter(x=>x.type=='udhar').reduce((s,x)=>s+Number(x.amt||0),0);
     let w=e.filter(x=>x.type=='wasuli').reduce((s,x)=>s+Number(x.amt||0),0);
@@ -1195,7 +1274,7 @@ h3{font-size:14px}
     showItemBox = false;
     showCustSettings = false;
     editingEntryIndex = null;
-    if(currentPage === 'customer' || currentPage === 'new-tx' || currentPage === 'add-customer') showPage('home');
+    if(currentPage === 'customer' || currentPage === 'new-tx' || currentPage === 'add-customer' || currentPage === 'tx-detail') showPage('home');
 
     // Show synchronous localStorage cache immediately. An empty array is also
     // a valid saved state, so do not test cached.length here.
