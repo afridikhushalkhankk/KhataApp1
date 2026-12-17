@@ -961,6 +961,11 @@ h3{font-size:14px}
     if(typeof window.__khataCloudUpdateProfile === 'function' && !String(id).startsWith('local_')) await window.__khataCloudUpdateProfile(id,{isDeleted:true,deletedAt:Date.now(),updatedAt:Date.now()});
   };
   window.buildCustomerMessage = (c)=>{
+    const currentKhata = getCurrentKhata();
+    const khataName = String(currentKhata && currentKhata.name || '').normalize('NFKC').trim();
+    if((currentKhata && currentKhata.id === 'foundation_fund') || khataName === 'فوتگی اینڈ فاتحہ خوانی فاؤنڈیشن فنڈ'){
+      return 'آپ کا میعاد ختم ہو رہا ہے ۔ فنڈ کے روپے فورآ بھیج دو';
+    }
     let e=c.entries||[];
     let u=e.filter(x=>x.type=='udhar').reduce((s,x)=>s+Number(x.amt||0),0);
     let w=e.filter(x=>x.type=='wasuli').reduce((s,x)=>s+Number(x.amt||0),0);
