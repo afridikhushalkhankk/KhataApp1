@@ -115,7 +115,7 @@ h3{font-size:14px}
 .nt-add-item-btn{background:#fff;color:#0f766e;border:1px solid #e2e8f0;border-radius:10px;padding:11px 12px;display:flex;align-items:center;justify-content:space-between;font-size:14px;font-weight:700;box-shadow:0 1px 3px #0001}
 .nt-item-box{background:#fff;border:1px solid #cbd5e1;border-radius:10px;padding:8px 10px;display:none}
 .nt-item-box.open{display:block}
-.nt-note-input{background:#fff;border:1px solid #cbd5e1!important;border-radius:8px!important;padding:10px!important;font-size:13px!important}
+.nt-note-row{display:flex;align-items:center;gap:6px;width:100%;flex-shrink:0}.nt-note-input{background:#fff;border:1px solid #cbd5e1!important;border-radius:8px!important;padding:10px!important;font-size:13px!important;flex:1;min-width:0}.nt-note-save{width:auto;min-width:54px;padding:8px 12px;background:#dc2626;color:#fff;border-radius:7px;font-size:12px;font-weight:800;flex-shrink:0}.nt-page-back{position:fixed;right:14px;bottom:14px;z-index:160;width:46px;height:46px;min-width:46px;padding:0;border:0;border-radius:50%;background:#0f766e;color:#fff;font-size:25px;font-weight:900;line-height:1;display:flex;align-items:center;justify-content:center;box-shadow:0 3px 12px #0004}
 .nt-calc-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));grid-template-rows:repeat(5,minmax(0,1fr));gap:5px;margin-top:0;flex:1;min-height:0;overflow:hidden}
 .nt-key{background:#e8eef6;color:#0f172a;padding:4px 4px;min-height:0;font-size:17px;font-weight:700;border-radius:8px;box-shadow:0 1px 0 #cbd5e1}
 .nt-key:active{transform:scale(0.98)}
@@ -139,7 +139,9 @@ h3{font-size:14px}
 #page-add-customer .ac-field-row{min-height:46px}
 #page-add-customer #addCalcGrid{min-height:0;flex:1 1 auto}
 #page-add-customer .ac-save-btn{min-height:44px;flex:1 1 auto}
-#page-add-customer .ac-save-row{display:flex;gap:8px;align-items:center;flex-shrink:0;padding-right:54px}
+#page-add-customer #btnAddCust{width:auto;min-width:58px;flex:0 0 auto;background:#dc2626;color:#fff;padding:7px 12px;font-size:12px;border-radius:7px;margin:0}
+#page-add-customer .ac-field-row:has(#addNote){gap:6px}
+#page-add-customer .ac-field-row #addNote{flex:1;min-width:0}
 .fixed-area{position:fixed;bottom:0;left:0;right:0;background:#fff;box-shadow:0 -3px 10px #0003;z-index:100}
 .fixed-form{padding:7px 8px 3px 8px;border-bottom:1px solid #e2e8f0}
 .nav{display:flex;padding:5px;gap:5px}
@@ -223,7 +225,7 @@ h3{font-size:14px}
       <div class="ac-field-row"><label class="ac-label" for="addName">Name</label><input id="addName" class="ac-input" type="text" aria-label="Name" autocomplete="off"></div>
       <div class="ac-field-row"><label class="ac-label" for="addPhone">Phone</label><input id="addPhone" class="ac-input" type="tel" aria-label="Phone" autocomplete="off"></div>
       <div class="ac-field-row"><label class="ac-label" for="addAmount">Amount</label><input id="addAmount" class="ac-input" style="border:0!important;box-shadow:none!important;background:transparent!important;padding-left:0!important" type="text" inputmode="none" autocomplete="off" readonly aria-label="Amount"></div>
-      <div class="ac-field-row"><label class="ac-label" for="addNote">Note</label><input id="addNote" class="ac-input" type="text" aria-label="Note" autocomplete="off"></div>
+      <div class="ac-field-row"><label class="ac-label" for="addNote">Note</label><input id="addNote" class="ac-input" type="text" aria-label="Note" autocomplete="off"><button class="ac-save-btn" id="btnAddCust" type="button">SAVE</button></div>
       <div class="nt-calc-grid" id="addCalcGrid" style="margin-top:0">
         <button class="nt-key" type="button" onclick="pressAddCalcKey('C')">C</button>
         <button class="nt-key nt-key-op" type="button" onclick="pressAddCalcKey('÷')">÷</button>
@@ -245,9 +247,6 @@ h3{font-size:14px}
         <button class="nt-key" type="button" onclick="pressAddCalcKey('.')">.</button>
         <button class="nt-key" type="button" onclick="pressAddCalcKey('00')">00</button>
         <button class="nt-key nt-key-plus" type="button" onclick="pressAddCalcKey('+')">+</button>
-      </div>
-      <div class="ac-save-row">
-        <button class="ac-save-btn" id="btnAddCust">SAVE CUSTOMER</button>
       </div>
     </div>
     <button class="ac-back-floating" type="button" onclick="backToCustomerList()" aria-label="Back" title="Back">←</button>
@@ -573,7 +572,7 @@ h3{font-size:14px}
     let box = document.getElementById('newTxPageContent');
     if(!box) return;
     let c = data.find(x=>x.id==activeCustomerId);
-    if(!c){ box.innerHTML = `<div class="nt-header"><button class="kh-icon-btn" onclick="backToCustomerList()">←</button><div class="nt-title">New Transaction</div></div>`; return; }
+    if(!c){ box.innerHTML = `<div class="nt-header"><div class="nt-title">New Transaction</div></div><button class="nt-page-back" type="button" onclick="backToCustomerList()" aria-label="Back">←</button>`; return; }
     let isGave = pendingTxType === 'udhar';
     let txLabel = isGave ? 'You Gave (Udhar)' : 'You Got (Payment)';
     let nowDt = formatNowDateTime();
@@ -581,7 +580,6 @@ h3{font-size:14px}
     box.innerHTML = `
       <div class="nt-wrap">
         <div class="nt-header">
-          <button class="kh-icon-btn" title="Back" onclick="backToCustomerDetail()">←</button>
           <div><div class="nt-title">New Transaction</div><div class="nt-sub">${subTitle}</div></div>
         </div>
         <div class="nt-body">
@@ -600,7 +598,7 @@ h3{font-size:14px}
           </div>
           <button class="nt-add-item-btn" type="button" onclick="toggleAddItemBox()"><span>🧾 &nbsp; Add Item</span><span>${showItemBox ? '⌄' : '›'}</span></button>
           <div id="nt-item-box" class="nt-item-box ${showItemBox?'open':''}"><input id="nt-item" type="text" placeholder="Item name (e.g. Tablet, Sugar, Rice...)" style="margin:0"></div>
-          <input id="nt-note" class="nt-note-input" type="text" placeholder="Details / Note">
+          <div class="nt-note-row"><input id="nt-note" class="nt-note-input" type="text" placeholder="Details / Note"><button class="nt-note-save" type="button" onclick="saveNewTransaction('${c.id}','${pendingTxType}')">SAVE</button></div>
           <div class="nt-calc-grid">
             <button class="nt-key" type="button" onclick="pressCalcKey('C')">C</button>
             <button class="nt-key nt-key-op" type="button" onclick="pressCalcKey('÷')">÷</button>
@@ -623,9 +621,9 @@ h3{font-size:14px}
             <button class="nt-key" type="button" onclick="pressCalcKey('00')">00</button>
             <button class="nt-key nt-key-op" type="button" onclick="pressCalcKey('+')">+</button>
           </div>
-          <button class="nt-save-btn ${isGave?'gave':''}" type="button" onclick="saveNewTransaction('${c.id}','${pendingTxType}')">SAVE TRANSACTION</button>
         </div>
       </div>
+      <button class="nt-page-back" type="button" title="Back" aria-label="Back" onclick="backToCustomerDetail()">←</button>
     `;
   }
 
@@ -633,7 +631,7 @@ h3{font-size:14px}
     let box = document.getElementById('customerPageContent');
     if(!box) return;
     let c = data.find(x=>x.id==activeCustomerId);
-    if(!c){ box.innerHTML = `<div class="kh-top-bar"><div class="kh-top-left"><button class="kh-icon-btn" onclick="backToCustomerList()">←</button><div class="kh-cust-name">Customer Not Found</div></div></div>`; return; }
+    if(!c){ box.innerHTML = `<div class="kh-top-bar"><div class="kh-top-left"><div class="kh-cust-name">Customer Not Found</div></div></div><button class="nt-page-back" type="button" onclick="backToCustomerList()" aria-label="Back">←</button>`; return; }
     let e = c.entries || [];
     let u = e.filter(x=>x.type=='udhar').reduce((s,x)=>s+(+x.amt||0),0);
     let w = e.filter(x=>x.type=='wasuli').reduce((s,x)=>s+(+x.amt||0),0);
@@ -714,7 +712,7 @@ h3{font-size:14px}
     if(!box) return;
     let c = data.find(x=>x.id==activeCustomerId);
     if(!c || !c.entries || editingEntryIndex === null || !c.entries[editingEntryIndex]){
-      box.innerHTML = `<div class="td-header"><button class="kh-icon-btn" onclick="backToCustomerDetail()">←</button><div class="td-title">Transaction Not Found</div></div>`;
+      box.innerHTML = `<div class="td-header"><div class="td-title">Transaction Not Found</div></div><button class="nt-page-back" type="button" onclick="backToCustomerDetail()" aria-label="Back">←</button>`;
       return;
     }
     let entry = c.entries[editingEntryIndex];
@@ -730,7 +728,6 @@ h3{font-size:14px}
     box.innerHTML = `
       <div class="td-wrap">
         <div class="td-header">
-          <button class="kh-icon-btn" title="Back" onclick="backToCustomerDetail()">←</button>
           <div>
             <div class="td-title">Transaction Details</div>
             <div class="td-sub">${c.name}${c.phone ? ' • ' + c.phone : ''}</div>
@@ -777,6 +774,7 @@ h3{font-size:14px}
           <button class="btn-red" onclick="delTxFromDetail('${c.id}',${editingEntryIndex})">DELETE</button>
         </div>
       </div>
+      <button class="nt-page-back" type="button" title="Back" aria-label="Back" onclick="backToCustomerDetail()">←</button>
     `;
   }
 
@@ -911,7 +909,7 @@ h3{font-size:14px}
       alert('Offline Saved');
     }
     isAddingCust = false;
-    document.getElementById('btnAddCust').innerText = 'SAVE CUSTOMER';
+    document.getElementById('btnAddCust').innerText = 'SAVE';
     document.getElementById('btnAddCust').disabled = false;
     alert('Customer Added');
   };
