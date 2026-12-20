@@ -97,6 +97,7 @@ h3{font-size:14px}
 .kh-btn-got{flex:1;background:#16a34a;color:#fff;padding:11px 10px;font-size:14px;border-radius:8px;font-weight:800}
 .kh-btn-gave{flex:1;background:#dc2626;color:#fff;padding:11px 10px;font-size:14px;border-radius:8px;font-weight:800}
 .nt-wrap{height:100vh;height:100dvh;min-height:0;display:flex;flex-direction:column;background:#f8fafc;overflow:hidden}
+.nt-header.gave{background:#dc2626}.nt-header.got{background:#16a34a}.nt-amt-card.gave{border-color:#dc2626}.nt-amt-card.got{border-color:#16a34a}.nt-amt-input.gave{color:#dc2626!important}.nt-amt-input.got{color:#16a34a!important}.nt-note-save.got{background:#16a34a}.td-header.gave{background:#dc2626}.td-header.got{background:#16a34a}.td-bal-info.gave{background:#fef2f2;border-color:#fecaca;color:#dc2626}.td-bal-info.got{background:#f0fdf4;border-color:#bbf7d0;color:#16a34a}
 .nt-header{background:#0f766e;color:#fff;padding:12px 14px;display:flex;align-items:center;gap:12px}
 .nt-title{font-size:16px;font-weight:800}
 .nt-sub{font-size:12px;color:#ccfbf1}
@@ -338,6 +339,8 @@ h3{font-size:14px}
   try{ sortMode = localStorage.getItem('khata_sort') || 'newest'; }catch(e){}
   let recycleBin = [];
   try{ recycleBin = JSON.parse(localStorage.getItem('khata_recycle_bin')||'[]'); if(!Array.isArray(recycleBin)) recycleBin=[]; }catch(e){ recycleBin=[]; }
+  let pendingDeletes=[]; try{pendingDeletes=JSON.parse(localStorage.getItem('khata_pending_deletes')||'[]'); if(!Array.isArray(pendingDeletes))pendingDeletes=[];}catch(e){pendingDeletes=[];}
+  function savePendingDeletes(){try{localStorage.setItem('khata_pending_deletes',JSON.stringify(pendingDeletes));}catch(e){} idbSet('meta','pendingDeletes',pendingDeletes);}
   function saveRecycleBin(){ try{localStorage.setItem('khata_recycle_bin', JSON.stringify(recycleBin));}catch(e){} if(typeof window.__khataCloudSaveSharedState==='function') window.__khataCloudSaveSharedState({recycleBin}); }
   function addToRecycle(item){ recycleBin.unshift({...item, deletedAt:Date.now(), khataId:currentKhataId, khataName:getCurrentKhata().name}); saveRecycleBin(); renderRecycleBin(); }
   window.toggleSettingPanel = (id)=>{ document.querySelectorAll('.setting-panel').forEach(p=>{if(p.id!==id)p.classList.remove('open')}); document.getElementById(id).classList.toggle('open'); if(id==='panel-recycle')renderRecycleBin(); };
@@ -492,7 +495,8 @@ h3{font-size:14px}
   window.restoreRecycleItem=async(i)=>{
     const r=recycleBin[i]; if(!r)return;
     if(r.kind==='customer'){
-      const c={...r.customer}; delete c.isDeleted; delete c.deletedAt;
+      const c={...r.customer,updatedAt:Date.now()}; delete c.isDeleted; delete c.deletedAt;
+      pendingDeletes=pendingDeletes.filter(x=>!(x.id===r.id&&x.khataId===currentKhataId)); savePendingDeletes();
       if(!data.some(x=>x.id===r.id)) data.push(c);
       if(typeof window.__khataCloudUpdateProfile==='function') await window.__khataCloudUpdateProfile(r.id,{isDeleted:false,updatedAt:Date.now()});
     }else if(r.kind==='transaction'){
@@ -557,7 +561,7 @@ h3{font-size:14px}
       return sum + (balance < 0 ? balance : 0);
     }, 0);
     document.getElementById('tNegativeBalance').innerText = negativeBalance.toLocaleString();
-    document.getElementById('tBaqaya').innerText = tu - tw;
+    const __tb=document.getElementById('tBaqaya'); __tb.innerText=(tu-tw).toLocaleString(); __tb.style.color=(tu-tw)>0?'#dc2626':((tu-tw)<0?'#16a34a':'#475569');
     document.getElementById('setCount').innerText = data.length;
     if(currentPage === 'customer' && activeCustomerId){ renderCustomerPage(); }
     if(currentPage === 'tx-detail' && activeCustomerId && editingEntryIndex !== null){ renderTxDetailPage(); }
@@ -579,16 +583,16 @@ h3{font-size:14px}
     let subTitle = c.name + (c.phone ? ', ' + c.phone : '') + ' • ' + txLabel;
     box.innerHTML = `
       <div class="nt-wrap">
-        <div class="nt-header">
+        <div class="nt-header ${isGave?'gave':'got'}">
           <div><div class="nt-title">New Transaction</div><div class="nt-sub">${subTitle}</div></div>
         </div>
         <div class="nt-body">
-          <div class="nt-amt-card">
+          <div class="nt-amt-card ${isGave?'gave':'got'}">
             <div class="nt-amt-left">
               <span class="nt-rs ${isGave?'':'got'}">Rs</span>
               <div class="nt-amt-field-wrap">
                 <label for="nt-amt" class="nt-amt-lbl">Amount (Rs.) — Neeche calculator use karein</label>
-                <input id="nt-amt" class="nt-amt-input" type="text" inputmode="none" placeholder="0" autocomplete="off" readonly aria-label="Amount; use the calculator below">
+                <input id="nt-amt" class="nt-amt-input ${isGave?'gave':'got'}" type="text" inputmode="none" placeholder="0" autocomplete="off" readonly aria-label="Amount; use the calculator below">
               </div>
             </div>
             <div class="nt-date-box">
@@ -598,7 +602,7 @@ h3{font-size:14px}
           </div>
           <button class="nt-add-item-btn" type="button" onclick="toggleAddItemBox()"><span>🧾 &nbsp; Add Item</span><span>${showItemBox ? '⌄' : '›'}</span></button>
           <div id="nt-item-box" class="nt-item-box ${showItemBox?'open':''}"><input id="nt-item" type="text" placeholder="Item name (e.g. Tablet, Sugar, Rice...)" style="margin:0"></div>
-          <div class="nt-note-row"><input id="nt-note" class="nt-note-input" type="text" placeholder="Details / Note"><button class="nt-note-save" type="button" onclick="saveNewTransaction('${c.id}','${pendingTxType}')">SAVE</button></div>
+          <div class="nt-note-row"><input id="nt-note" class="nt-note-input" type="text" placeholder="Details / Note"><button class="nt-note-save ${isGave?'gave':'got'}" type="button" onclick="saveNewTransaction('${c.id}','${pendingTxType}')">SAVE</button></div>
           <div class="nt-calc-grid">
             <button class="nt-key" type="button" onclick="pressCalcKey('C')">C</button>
             <button class="nt-key nt-key-op" type="button" onclick="pressCalcKey('÷')">÷</button>
@@ -637,7 +641,7 @@ h3{font-size:14px}
     let w = e.filter(x=>x.type=='wasuli').reduce((s,x)=>s+(+x.amt||0),0);
     let bal = u - w;
     let balLabel = bal > 0 ? 'You Will Get' : (bal < 0 ? 'You Will Give' : 'Settled');
-    let balColor = bal > 0 ? '#16a34a' : (bal < 0 ? '#dc2626' : '#475569');
+    let balColor = bal > 0 ? '#dc2626' : (bal < 0 ? '#16a34a' : '#475569'); // You Gave/Will Get=red, You Got/Will Give=green
     let initial = (c.name || '?').trim().charAt(0).toUpperCase();
     let settingsHtml = showCustSettings ? `
       <div class="kh-settings-drawer">
@@ -661,7 +665,7 @@ h3{font-size:14px}
     let streamHtml = Object.keys(grouped).map(dateKey=>{
       let cardsHtml = grouped[dateKey].map(item=>{
         let isGave = item.type === 'udhar';
-        let badgeCls = item.balAfter > 0 ? 'got' : (item.balAfter < 0 ? 'gave' : 'zero');
+        let badgeCls = item.balAfter > 0 ? 'gave' : (item.balAfter < 0 ? 'got' : 'zero');
         return `
           <div class="kh-tx-row">
             <div class="kh-tx-card" onclick="openTxDetailPage('${c.id}',${item.idx})">
@@ -727,7 +731,7 @@ h3{font-size:14px}
     let typeLabel = isGave ? 'You Gave (Udhar)' : 'You Got (Payment)';
     box.innerHTML = `
       <div class="td-wrap">
-        <div class="td-header">
+        <div class="td-header ${isGave?'gave':'got'}">
           <div>
             <div class="td-title">Transaction Details</div>
             <div class="td-sub">${c.name}${c.phone ? ' • ' + c.phone : ''}</div>
@@ -737,7 +741,7 @@ h3{font-size:14px}
           <div class="td-card" style="text-align:center">
             <div class="td-type-badge ${isGave?'gave':'got'}">${typeLabel}</div>
             <div class="td-amt-big ${isGave?'gave':'got'}">Rs. ${Number(entry.amt).toLocaleString()}</div>
-            <div class="td-bal-info">Balance after this: Rs. ${Number(runBal).toLocaleString()}</div>
+            <div class="td-bal-info ${runBal>0?'gave':(runBal<0?'got':'')}">Balance after this: Rs. ${Number(runBal).toLocaleString()}</div>
             <div class="td-meta-row">
               <span>${parts.dateStr}</span>
               <span>${parts.timePart}</span>
@@ -1037,6 +1041,7 @@ h3{font-size:14px}
     if(!confirm('Delete this Customer?')) return;
     const c=data.find(x=>x.id==id); if(!c)return;
     addToRecycle({kind:'customer',id:c.id,name:c.name,customer:{...c,entries:[...(c.entries||[])]}});
+    if(!pendingDeletes.some(x=>x.id===id&&x.khataId===currentKhataId)){pendingDeletes.push({id,khataId:currentKhataId,deletedAt:Date.now()});savePendingDeletes();}
     data = data.filter(x=>x.id!=id);
     activeCustomerId = null; pendingTxType = null; showItemBox = false; showCustSettings = false; editingEntryIndex = null;
     saveCache(); showPage('home');
@@ -1323,18 +1328,23 @@ h3{font-size:14px}
     },
     setCloudData: (onlineData, khataIdForCheck)=>{
       if(khataIdForCheck !== currentKhataId) return;
-      let localOnly = data.filter(x=>String(x.id).startsWith('local_'));
-      let filteredLocal = localOnly.filter(lc=>{
-        return !onlineData.some(oc=> oc.name && lc.name && oc.name.trim().toLowerCase()===lc.name.trim().toLowerCase() && (oc.phone||'')===(lc.phone||''));
-      });
-      recycleBin = recycleBin.filter(x=>x.khataId!==currentKhataId || x.source!=='cloud-customer');
-      onlineData.filter(x=>x.isDeleted).forEach(x=>{ if(!recycleBin.some(r=>r.kind==='customer' && r.id===x.id && r.khataId===currentKhataId)) recycleBin.push({kind:'customer',source:'cloud-customer',id:x.id,customer:{...x},name:x.name,deletedAt:x.deletedAt||Date.now(),khataId:currentKhataId,khataName:getCurrentKhata().name}); });
-      saveRecycleBin();
-      data = [...filteredLocal, ...onlineData.filter(x=>!x.isDeleted)];
-      saveCache();
-      updateOnlineStatus();
-      render();
+      const delIds=new Set(pendingDeletes.filter(x=>x.khataId===currentKhataId).map(x=>x.id));
+      const cloudMap=new Map(onlineData.map(x=>[x.id,x])); const pendingPush=[];
+      let merged=onlineData.filter(x=>!x.isDeleted && !delIds.has(x.id)).map(oc=>{
+        const lc=data.find(x=>x.id===oc.id);
+        if(lc && Number(lc.updatedAt||0)>Number(oc.updatedAt||0)){ pendingPush.push(lc.id); return {...oc,...lc,_pending:true}; }
+        return oc; });
+      data.forEach(lc=>{ if(delIds.has(lc.id)||cloudMap.has(lc.id))return;
+        if(String(lc.id).startsWith('local_')||lc._pending||lc._local){ merged.unshift({...lc,_pending:true}); pendingPush.push(lc.id); } });
+      recycleBin=recycleBin.filter(x=>x.khataId!==currentKhataId||x.source!=='cloud-customer');
+      onlineData.filter(x=>x.isDeleted).forEach(x=>{ if(!recycleBin.some(r=>r.kind==='customer'&&r.id===x.id&&r.khataId===currentKhataId)) recycleBin.push({kind:'customer',source:'cloud-customer',id:x.id,customer:{...x},name:x.name,deletedAt:x.deletedAt||Date.now(),khataId:currentKhataId,khataName:getCurrentKhata().name}); });
+      saveRecycleBin(); data=merged; window.__khataPendingPushIds=[...new Set(pendingPush)];
+      saveCache(); updateOnlineStatus(); render();
+      if((pendingPush.length||delIds.size)&&typeof window.__khataPushPending==='function') setTimeout(()=>window.__khataPushPending(),300);
     },
+    getPendingDeletes:()=>pendingDeletes.filter(x=>x.khataId===currentKhataId),
+    clearPendingDelete:(id)=>{pendingDeletes=pendingDeletes.filter(x=>!(x.id===id&&x.khataId===currentKhataId));savePendingDeletes();},
+    markSynced:(id,stamp)=>{const c=data.find(x=>x.id===id); if(c&&Number(c.updatedAt||0)<=Number(stamp||0)){delete c._pending;delete c._local;saveCache();}},
     removeLocalTemp: (tempId)=>{
       data = data.filter(x=>x.id !== tempId);
       saveCache();
@@ -1344,7 +1354,10 @@ h3{font-size:14px}
     setCloudKhatas: (cloudKhatas)=>{
       if(!Array.isArray(cloudKhatas) || !cloudKhatas.length) return;
       const previousKhataId = currentKhataId;
-      khatas = cloudKhatas.map(k=>({cat:'General', ...k}));
+      const cloudMapped=cloudKhatas.map(k=>({cat:'General', ...k}));
+      const localOnlyK=khatas.filter(k=>!cloudMapped.some(c=>c.id===k.id));
+      khatas=[...cloudMapped,...localOnlyK];
+      if(localOnlyK.length&&typeof window.__khataCloudSaveKhatas==='function') setTimeout(()=>window.__khataCloudSaveKhatas(khatas),300);
       if(!khatas.some(k=>k.id===currentKhataId)) currentKhataId = khatas[0].id;
       try{
         localStorage.setItem('khatas', JSON.stringify(khatas));
@@ -1369,11 +1382,11 @@ h3{font-size:14px}
 <!-- Firebase cloud sync module (optional when offline) -->
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-import { getFirestore, collection, addDoc, onSnapshot, doc, updateDoc, deleteDoc, getDocs, getDoc, setDoc } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+import { initializeFirestore, persistentLocalCache, persistentMultipleTabManager, collection, addDoc, onSnapshot, doc, updateDoc, deleteDoc, getDocs, getDoc, setDoc } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
 const firebaseConfig = { apiKey: "AIzaSyCDO23rV6BlC5Z9TkHGqnxu3objUcAwKK8", authDomain: "udhar-khata-534b1.firebaseapp.com", projectId: "udhar-khata-534b1", storageBucket: "udhar-khata-534b1.firebasestorage.app", messagingSenderId: "685487481337", appId: "1:685487481337:web:88021ed4522d9cf5f49d28", measurementId: "G-HZ0HJ41T8Y" };
 const app = initializeApp(firebaseConfig);
-const db = getFirestore(app);
+const db = initializeFirestore(app,{localCache:persistentLocalCache({tabManager:persistentMultipleTabManager()})});
 let unsubscribe = null;
 let activeColName = null;
 let unsubscribeKhatas = null;
@@ -1496,35 +1509,39 @@ window.__khataBindFirestore = (colName, khataId)=>{
   }
 };
 
+let __pushingPending=false;
+window.__khataPushPending=async()=>{
+  if(__pushingPending||!navigator.onLine||!window.__khataBridge)return; __pushingPending=true;
+  try{ const colName=activeColName||window.__khataBridge.getColName();
+    for(const d of [...window.__khataBridge.getPendingDeletes()]){ try{ await setDoc(doc(db,colName,d.id),{isDeleted:true,deletedAt:d.deletedAt,updatedAt:d.deletedAt},{merge:true}); window.__khataBridge.clearPendingDelete(d.id);}catch(e){} }
+    for(const id of [...(window.__khataPendingPushIds||[])]){
+      const c=window.__khataBridge.getData().find(x=>x.id===id); if(!c)continue;
+      const {id:_id,_local,_pending,...payload}=c;
+      try{ await setDoc(doc(db,colName,id),payload,{merge:true}); window.__khataBridge.markSynced(id,c.updatedAt); window.__khataPendingPushIds=window.__khataPendingPushIds.filter(x=>x!==id);}catch(e){console.warn('Pending push failed, will retry',e);}
+    }
+  }finally{__pushingPending=false;}
+};
+window.addEventListener('online',()=>setTimeout(()=>window.__khataPushPending&&window.__khataPushPending(),800));
 window.__khataCloudAddCustomer = async (tempId, payload)=>{
-  try{
-    await addDoc(collection(db, activeColName || window.__khataBridge.getColName()), payload);
-    window.__khataBridge.removeLocalTemp(tempId);
-  }catch(e){
-    alert('Offline Saved');
-  }
+  if(!navigator.onLine) return;
+  try{ await setDoc(doc(db, activeColName || window.__khataBridge.getColName(), tempId), payload, {merge:true}); window.__khataBridge.markSynced(tempId,payload.updatedAt); }catch(e){console.warn('Add will retry on sync',e);}
 };
-
 window.__khataCloudUpdateEntries = async (custId, entries, showUpdatedMsg, updatedAt)=>{
-  if(String(custId).startsWith('local_')) return alert('Offline Saved');
-  try{
-    await updateDoc(doc(db, activeColName || window.__khataBridge.getColName(), custId), { entries, updatedAt: updatedAt || Date.now() });
-    if(showUpdatedMsg) alert('Transaction Updated');
-  }catch(e){
-    alert('Offline Saved');
-  }
+  if(!navigator.onLine) return;
+  try{ const c=window.__khataBridge.getData().find(x=>x.id===custId);
+    const payload=c?(()=>{const{id:_i,_local,_pending,...p}=c;return p;})():{entries,updatedAt:updatedAt||Date.now()};
+    await setDoc(doc(db, activeColName || window.__khataBridge.getColName(), custId), payload, {merge:true});
+    window.__khataBridge.markSynced(custId,updatedAt); if(showUpdatedMsg) alert('Transaction Updated');
+  }catch(e){console.warn('Update will retry on sync',e);}
 };
-
 window.__khataCloudUpdateProfile = async (custId, profile)=>{
-  if(String(custId).startsWith('local_')) return alert('Offline Saved');
-  try{
-    await updateDoc(doc(db, activeColName || window.__khataBridge.getColName(), custId), profile);
-    alert('Customer Updated');
-  }catch(e){
-    alert('Offline Saved');
-  }
+  if(!navigator.onLine) return;
+  try{ const c=window.__khataBridge.getData().find(x=>x.id===custId);
+    const payload=c?(()=>{const{id:_i,_local,_pending,...p}=c;return {...p,...profile};})():profile;
+    await setDoc(doc(db, activeColName || window.__khataBridge.getColName(), custId), payload, {merge:true});
+    window.__khataBridge.markSynced(custId,profile.updatedAt);
+  }catch(e){console.warn('Profile update will retry on sync',e);}
 };
-
 window.__khataCloudDeleteCustomer = async (id)=>{
   if(String(id).startsWith('local_')) return;
   try{ await deleteDoc(doc(db, activeColName || window.__khataBridge.getColName(), id)); }catch(e){}
