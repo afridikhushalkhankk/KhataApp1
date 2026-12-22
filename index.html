@@ -2,6 +2,12 @@
 <html lang="en"><head><meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>AFRIDI KHATA</title>
+<meta name="theme-color" content="#0f766e">
+<meta name="description" content="AFRIDI KHATA — offline-first customer ledger with cloud synchronization.">
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="icon" href="./icons/icon-192.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="./icons/icon-192.svg">
+
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js"></script>
 <style>
@@ -1053,7 +1059,7 @@ h3{font-size:14px}
     let w=e.filter(x=>x.type=='wasuli').reduce((s,x)=>s+Number(x.amt||0),0);
     let total=Math.abs(u-w);
     let amount=String(total); // WhatsApp اور SMS میں بیلنس کے ہندسوں کے درمیان comma نہ لگائیں
-    return `ڈاکٹر خوشحال خان کا بقایا فورآ بھیج دو = ${amount} روپے\nEasypaisa 03078353189\nJazzcash 03078353189`;
+    return `ڈاکٹر خوشحال خان کا بقایا بھیج دو = ${amount} روپے\nEasypaisa 03078353189\nJazzcash 03078353189`;
   };
   // Preserve list position when Android switches to WhatsApp/SMS and returns.
   const HOME_LIST_SCROLL_KEY = 'afridi_khata_home_scroll_v2';
@@ -1659,4 +1665,19 @@ if(window.__khataBridge){
   await startSharedStateSync();
   await importFoundationFundCustomers();
 }
-</script></body></html>
+</script>
+<script>
+/* PWA shell: the ledger remains usable from its local IndexedDB/localStorage cache. */
+(function () {
+  if (!('serviceWorker' in navigator)) return;
+  window.addEventListener('load', function () {
+    navigator.serviceWorker.register('./sw.js', {scope: './'})
+      .then(function (reg) {
+        console.info('AFRIDI KHATA offline shell ready', reg.scope);
+        if (reg.waiting) reg.waiting.postMessage({type:'SKIP_WAITING'});
+      })
+      .catch(function (err) { console.warn('Offline installation unavailable:', err); });
+  });
+})();
+</script>
+</body></html>
