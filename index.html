@@ -900,7 +900,7 @@ h3{font-size:14px}
     document.getElementById('btnAddCust').innerText = 'SAVING...';
     document.getElementById('btnAddCust').disabled = true;
     let entries = [];
-    if(amt>0){ let dt = formatNowDateTime(); entries = [{type:'udhar', amt:amt, det:'Pehla Udhar', date:dt.full}]; }
+    if(amt>0){ let dt = formatNowDateTime(); entries = [{type:'udhar', amt:amt, det:customerNote || 'Pehla Udhar', date:dt.full}]; }
     let tempId = 'local_' + Date.now();
     const nowStamp = Date.now();
     let newCust = {id:tempId, name:n, phone:p, note:customerNote, entries:entries, createdAt:nowStamp, updatedAt:nowStamp, _local:true};
